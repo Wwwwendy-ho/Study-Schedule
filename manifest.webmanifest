@@ -3,8 +3,8 @@
   "short_name": "Kaila",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#fff5f8",
-  "theme_color": "#fff5f8",
+  "background_color": "#ffd0e3",
+  "theme_color": "#ffd0e3",
   "icons": [
     {
       "src": "./sseuk/icons/icon-192.png",

@@ -75,7 +75,7 @@ const TINY_PNG = Buffer.from(
       await page.waitForSelector('#kaila-tour-overlay', { timeout: 4000 });
 
       const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-      assert(bg === 'rgb(255, 246, 249)', `${vp.name}: Pink background expected rgb(255, 246, 249), got ${bg}`);
+      assert(bg === 'rgb(255, 208, 227)', `${vp.name}: Pink background expected rgb(255, 208, 227), got ${bg}`);
 
       // Step through all 4 auto-launched tutorial steps & verify zero overflow
       for (let s = 0; s < 4; s++) {
