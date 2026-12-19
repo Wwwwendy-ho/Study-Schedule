@@ -308,7 +308,8 @@
       tier: 'complete_beginner',
       stageId: 'cb-vowels',
       mode: 'scroll', // 'scroll' | 'anki'
-      theme: 'obsidian',
+      theme: 'sakura-dyn',
+      blossomDefaulted: true,
       muted: false,
       autoSpeak: false,
       streak: 0,
@@ -369,6 +370,10 @@
       merged.searchHistory = Array.isArray(merged.searchHistory) ? merged.searchHistory.slice(0, 10) : [];
       merged.activeDeckId = merged.activeDeckId || '';
       merged.customDecks = Array.isArray(merged.customDecks) ? merged.customDecks : [];
+      if (!parsed.blossomDefaulted && (merged.theme === 'obsidian' || merged.theme === 'snow-dyn')) {
+        merged.theme = 'sakura-dyn';
+        merged.blossomDefaulted = true;
+      }
       return merged;
     } catch (_) {
       return defaultState();

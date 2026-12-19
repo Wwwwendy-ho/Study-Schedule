@@ -1,29 +1,22 @@
 <!doctype html>
-<html lang="en" data-skin="ink">
+<html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#121212" />
+  <meta name="theme-color" content="#fff6f9" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-title" content="Kaila · Ink" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Kaila · Ink Planner &amp; Sseuk</title>
+  <meta name="apple-mobile-web-app-title" content="Kaila" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>Kaila · Study Planner &amp; Sseuk</title>
   <link rel="manifest" href="./manifest.webmanifest" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23121212'/%3E%3Crect x='4' y='4' width='56' height='56' rx='11' fill='none' stroke='%23eeebe3' stroke-opacity='.18'/%3E%3Ccircle cx='47' cy='17' r='5' fill='%23ff5a1f'/%3E%3Cpath d='M18 18v28M18 32l14-14M23 27l13 19' stroke='%23eeebe3' stroke-width='5' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="./css/ink.css?v=3" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23fff6f9'/%3E%3Crect x='4' y='4' width='56' height='56' rx='15' fill='%23eb6696'/%3E%3Cpath d='M20 18v28M20 32l14-14M25 27l13 19' stroke='%23ffffff' stroke-width='5.2' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./css/ink.css?v=5" />
 </head>
 <body>
   <div id="kaila-app" class="kaila-app">
     <header class="top-bar">
       <div class="brand">
-        <svg id="kaila-buddy" class="buddy-svg" width="24" height="24" viewBox="0 0 28 28" fill="none" aria-hidden="true">
-          <path d="M5 12L7 5l5 4h4l5-4 2 7v4c0 5-4 8-9 8s-9-3-9-8v-4z" fill="var(--surface-2)" stroke="var(--accent)" stroke-width="1.6" stroke-linejoin="round"/>
-          <circle class="buddy-eye" cx="10.5" cy="14.5" r="1.3" fill="var(--ink)"/>
-          <circle class="buddy-eye" cx="17.5" cy="14.5" r="1.3" fill="var(--ink)"/>
-          <path class="buddy-mouth" d="M12.2 17.6c1 1 2.6 1 3.6 0" stroke="var(--accent)" stroke-width="1.5" stroke-linecap="round"/>
-        </svg>
         <span class="brand-title">Kaila</span>
-        <span class="brand-tag">INK</span>
       </div>
 
       <nav class="main-nav" aria-label="Workspace">
@@ -40,24 +33,15 @@
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
           <span class="btn-label">Scan Photo</span>
         </button>
-        <button type="button" id="skin-toggle-btn" class="icon-btn" aria-label="Switch Ink / Paper theme" title="Ink / Paper">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
-        </button>
-        <button type="button" id="backup-btn" class="icon-btn" aria-label="Backup and restore" title="Backup">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-        </button>
       </div>
     </header>
 
     <main id="planner-workspace" class="planner-workspace">
-      <!-- Left Column: Month Calendar + Selected Day Agenda -->
+      <!-- Left Column: Month Calendar + Do today -->
       <section id="calendar-pane" class="pane calendar-pane" aria-label="Assignment Calendar">
         <div class="cal-card">
           <div class="cal-head">
-            <div class="cal-title-wrap">
-              <h2 id="cal-month-label" class="cal-month-label">December 2026</h2>
-              <button type="button" id="cal-today-btn" class="chip-btn">Today</button>
-            </div>
+            <h2 id="cal-month-label" class="cal-month-label">December 2026</h2>
             <div class="cal-nav">
               <button type="button" id="cal-prev-btn" class="icon-btn-sm" aria-label="Previous month">‹</button>
               <button type="button" id="cal-next-btn" class="icon-btn-sm" aria-label="Next month">›</button>
@@ -72,65 +56,42 @@
 
         <div class="agenda-card">
           <div class="agenda-head">
-            <div>
-              <span class="eyebrow">Selected Day</span>
-              <h3 id="agenda-date-label" class="agenda-title">Today</h3>
-            </div>
-            <button type="button" id="agenda-add-btn" class="chip-btn chip-accent">+ Add here</button>
+            <h3 id="agenda-date-label" class="agenda-title">Do today</h3>
+            <button type="button" id="agenda-add-btn" class="chip-btn chip-accent">+ Add</button>
           </div>
           <div id="agenda-list" class="agenda-list"></div>
         </div>
       </section>
 
-      <!-- Right Column: Stats + Quick-Add + Daily Checklist -->
-      <section id="checklist-pane" class="pane checklist-pane" aria-label="Daily Checklist">
-        <div class="stats-strip">
-          <div class="stat-pill">
-            <span class="stat-lbl">Due Today</span>
-            <strong id="stat-due">0</strong>
-          </div>
-          <div class="stat-pill">
-            <span class="stat-lbl">Completed</span>
-            <strong id="stat-done">0</strong>
-          </div>
-          <div class="stat-pill stat-accent" id="stat-sseuk-card" role="button" tabindex="0" title="Open Sseuk Korean">
-            <span class="stat-lbl">Sseuk Korean</span>
-            <strong id="stat-sseuk">0/20</strong>
-          </div>
+      <!-- Right Column: Quiet Header + Quick-Add + Priority To-Do List -->
+      <section id="checklist-pane" class="pane checklist-pane" aria-label="To-Do List">
+        <div class="list-subhead">
+          <span id="today-summary" class="today-summary">All clear today</span>
+          <button type="button" id="sseuk-mini-pill" class="sseuk-inline-link" title="Open Sseuk Korean &amp; Math">
+            Sseuk <strong id="stat-sseuk">0/20</strong> ›
+          </button>
         </div>
 
         <form id="quick-add-form" class="quick-add-card" autocomplete="off">
           <div class="quick-row-main">
-            <button type="button" id="qa-mic-btn" class="mic-btn" aria-label="Speak assignment" title="Speak assignment &amp; what to do">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
-            </button>
-            <input type="text" id="qa-title" class="ink-input" placeholder="Type or tap mic to add assignment…" required />
-            <button type="submit" class="btn-accent" id="qa-submit-btn">+ Add</button>
-          </div>
-          <div id="voice-bar" class="voice-bar hidden">
-            <span class="voice-dot" aria-hidden="true"></span>
-            <span id="voice-status" class="voice-status">Listening…</span>
-            <button type="button" id="voice-stop-btn" class="chip-btn">Stop</button>
+            <input type="text" id="qa-title" class="ink-input" placeholder="Add an assignment…" required />
+            <button type="submit" class="btn-accent" id="qa-submit-btn">Add</button>
           </div>
           <div id="qa-notes-row" class="qa-notes-row hidden">
-            <input type="text" id="qa-notes" class="ink-input" placeholder="What do I need to do? (steps, pages, notes…)" />
+            <input type="text" id="qa-notes" class="ink-input" placeholder="Steps, pages, or notes…" />
           </div>
           <div class="quick-row-meta">
             <select id="qa-priority-sel" class="ink-select" aria-label="Priority">
-              <option value="1">P1 · Urgent</option>
-              <option value="2">P2 · High</option>
-              <option value="3" selected>P3 · Medium</option>
-              <option value="4">P4 · Low</option>
+              <option value="1">Urgent</option>
+              <option value="2">High</option>
+              <option value="3" selected>Medium</option>
+              <option value="4">Low</option>
               <option value="0">None</option>
             </select>
-            <select id="qa-subject" class="ink-select" aria-label="Subject">
-              <option value="Math">Math</option>
-              <option value="English">English</option>
-              <option value="Science">Science</option>
-              <option value="History">History</option>
-              <option value="Korean">Korean</option>
-              <option value="Other">Other</option>
-            </select>
+            <div class="subj-combo">
+              <select id="qa-subject" class="ink-select" aria-label="Class subject"></select>
+              <button type="button" id="edit-classes-btn" class="chip-btn" aria-label="Edit classes" title="Edit classes">Edit</button>
+            </div>
             <input type="date" id="qa-date" class="ink-input ink-date" aria-label="Due date" />
             <select id="qa-repeat" class="ink-select" aria-label="Repeat">
               <option value="none">Once</option>
@@ -138,23 +99,13 @@
               <option value="weekdays">Weekdays</option>
               <option value="weekly">Weekly</option>
             </select>
-            <select id="qa-est" class="ink-select" aria-label="Time estimate">
-              <option value="">Est…</option>
-              <option value="5m">5m</option>
-              <option value="15m">15m</option>
-              <option value="30m">30m</option>
-              <option value="1h">1h</option>
-            </select>
-            <button type="button" id="qa-notes-toggle" class="chip-btn" aria-expanded="false">+ Notes</button>
+            <button type="button" id="qa-notes-toggle" class="chip-btn" aria-expanded="false">Notes</button>
           </div>
         </form>
 
-        <div id="focus-card" class="focus-card"></div>
-
         <div class="filter-bar">
           <div class="filter-tabs" role="tablist">
-            <button type="button" class="filter-tab active" data-filter="day">Selected Day</button>
-            <button type="button" class="filter-tab" data-filter="today">Today</button>
+            <button type="button" class="filter-tab active" data-filter="today">Today</button>
             <button type="button" class="filter-tab" data-filter="upcoming">Upcoming</button>
             <button type="button" class="filter-tab" data-filter="all">All</button>
             <button type="button" class="filter-tab" data-filter="done">Done</button>
@@ -165,8 +116,8 @@
       </section>
     </main>
 
-    <section id="sseuk-workspace" class="sseuk-workspace hidden" aria-label="Sseuk Korean Study">
-      <iframe id="sseuk-frame" class="sseuk-frame" src="./sseuk/index.html" title="Sseuk Korean Study" allow="microphone"></iframe>
+    <section id="sseuk-workspace" class="sseuk-workspace hidden" aria-label="Sseuk Study">
+      <iframe id="sseuk-frame" class="sseuk-frame" src="./sseuk/index.html" title="Sseuk Korean and Math Study" allow="microphone"></iframe>
     </section>
 
     <nav class="mobile-tab-bar" aria-label="Mobile Navigation">
@@ -188,8 +139,8 @@
     <div id="toast" class="toast hidden"></div>
   </div>
 
-  <script src="./js/store.js?v=3"></script>
-  <script src="./js/scanner.js?v=2"></script>
-  <script src="./js/app.js?v=3"></script>
+  <script src="./js/store.js?v=5"></script>
+  <script src="./js/scanner.js?v=5"></script>
+  <script src="./js/app.js?v=5"></script>
 </body>
 </html>

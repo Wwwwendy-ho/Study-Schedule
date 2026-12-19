@@ -1,10 +1,10 @@
 {
-  "name": "Kaila · Ink Planner & Sseuk",
-  "short_name": "Kaila Ink",
+  "name": "Kaila · Study Planner & Sseuk",
+  "short_name": "Kaila",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#121212",
-  "theme_color": "#121212",
+  "background_color": "#fff5f8",
+  "theme_color": "#fff5f8",
   "icons": [
     {
       "src": "./sseuk/icons/icon-192.png",

@@ -67,8 +67,8 @@
       id: 'math',
       badge: 'MATH',
       label: 'Math',
-      desc: 'Mental math, decimal long division, inequalities & fractions.',
-      defaultStage: 'math-mental'
+      desc: '1×1 & 2×1 multiplication, 2-digit add/sub, and inequalities.',
+      defaultStage: 'math-mult-1x1'
     }
   ];
 
@@ -84,11 +84,11 @@
     { id: 'med-patterns', tier: 'medium', short: 'Patterns', title: 'A2–B1 Grammar Patterns', handle: '@korean.patterns', tag: '#grammar #patterns' },
     { id: 'adv-natural', tier: 'advanced', short: 'Natural', title: 'Natural Talk & Nuance', handle: '@korean.natural', tag: '#slang #natural' },
     { id: 'adv-idioms', tier: 'advanced', short: 'Idioms', title: 'Idioms & Real Signs', handle: '@korean.idioms', tag: '#idioms #b2' },
-    { id: 'math-mental', tier: 'math', short: 'Mental Math', title: 'Mental Math Sprint', handle: '@math.mental', tag: '#math #mental' },
-    { id: 'math-division', tier: 'math', short: 'Long Division', title: 'Decimal Long Division', handle: '@math.division', tag: '#math #decimals' },
-    { id: 'math-inequalities', tier: 'math', short: 'Inequalities', title: 'Inequalities & Equations', handle: '@math.inequalities', tag: '#math #algebra' },
-    { id: 'math-fractions', tier: 'math', short: 'Fractions & %', title: 'Fractions, Decimals & %', handle: '@math.fractions', tag: '#math #fractions' },
-    { id: 'math-negatives', tier: 'math', short: 'Negatives', title: 'Negatives & PEMDAS', handle: '@math.negatives', tag: '#math #pemdas' }
+    { id: 'math-mult-1x1', tier: 'math', short: '1×1 Mult', title: '1-Digit × 1-Digit Multiplication', handle: '@math.mult1', tag: '#math #multiplication' },
+    { id: 'math-mult-2x1', tier: 'math', short: '2×1 Mult', title: '2-Digit × 1-Digit Multiplication', handle: '@math.mult2', tag: '#math #multiplication' },
+    { id: 'math-addsub-2x1', tier: 'math', short: '2±1 Add/Sub', title: '2-Digit ± 1-Digit Add & Sub', handle: '@math.addsub1', tag: '#math #mental' },
+    { id: 'math-addsub-2x2', tier: 'math', short: '2±2 Add/Sub', title: '2-Digit ± 2-Digit Add & Sub', handle: '@math.addsub2', tag: '#math #mental' },
+    { id: 'math-inequalities', tier: 'math', short: 'Inequalities', title: 'Inequalities & Equations', handle: '@math.inequalities', tag: '#math #algebra' }
   ];
 
   function hangulCompose(L, V, T) {

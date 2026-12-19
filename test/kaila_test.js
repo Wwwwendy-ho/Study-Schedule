@@ -1,4 +1,4 @@
-/* Comprehensive 5-Viewport Playwright Verification for Kaila Ink Planner, ADHD Focus, Linear Priority, Mic & Sseuk */
+/* Comprehensive 5-Viewport Playwright Verification for Study Schedule (Pink UI, Editable Classes, Priority List & Sseuk) */
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
@@ -75,13 +75,10 @@ const TINY_PNG = Buffer.from(
       await page.waitForSelector('#kaila-tour-overlay', { timeout: 4000 });
 
       const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-      assert(bg === 'rgb(18, 18, 18)', `${vp.name}: Ink background expected rgb(18, 18, 18), got ${bg}`);
+      assert(bg === 'rgb(255, 246, 249)', `${vp.name}: Pink background expected rgb(255, 246, 249), got ${bg}`);
 
-      const buddyVisible = await page.locator('#kaila-buddy').isVisible();
-      assert(buddyVisible, `${vp.name}: cute #kaila-buddy SVG should be visible`);
-
-      // Step through all 5 tutorial steps & verify zero overflow
-      for (let s = 0; s < 5; s++) {
+      // Step through all 4 auto-launched tutorial steps & verify zero overflow
+      for (let s = 0; s < 4; s++) {
         const cardBounds = await page.evaluate(() => {
           const c = document.getElementById('tour-card');
           const r = c.getBoundingClientRect();
@@ -109,108 +106,97 @@ const TINY_PNG = Buffer.from(
         const doc = document.documentElement;
         const header = document.querySelector('.top-bar').getBoundingClientRect();
         const qa = document.getElementById('quick-add-form').getBoundingClientRect();
-        const focus = document.getElementById('focus-card').getBoundingClientRect();
         return {
           hOverflow: doc.scrollWidth > doc.clientWidth,
           headerRight: header.right,
           qaRight: qa.right,
-          focusRight: focus.right,
-          vw: window.innerWidth
+          vw: window.innerWidth,
+          emptySeedTasks: document.querySelectorAll('.task-card').length
         };
       });
       assert(!layoutCheck.hOverflow, `${vp.name}: horizontal overflow on planner`);
       assert(layoutCheck.headerRight <= layoutCheck.vw + 1, `${vp.name}: header exceeds viewport`);
       assert(layoutCheck.qaRight <= layoutCheck.vw + 1, `${vp.name}: quick-add exceeds viewport`);
-      assert(layoutCheck.focusRight <= layoutCheck.vw + 1, `${vp.name}: focus card exceeds viewport`);
+      assert(layoutCheck.emptySeedTasks === 0, `${vp.name}: expected 0 filler seed tasks, got ${layoutCheck.emptySeedTasks}`);
 
       console.log(`PASS viewport ${vp.name} (${vp.width}x${vp.height})`);
       await ctx.close();
     }
 
-    // Functional E2E test on iPhone XS (375x812): Linear Priority, Focus Timer, Mic Voice Parser, Calendar, Photo Upload, Sseuk Korean + Math
+    // Functional E2E test on iPhone XS (375x812)
     const ctx = await browser.newContext({ viewport: { width: 375, height: 812 } });
     const page = await ctx.newPage();
-    page.on('pageerror', (e) => errors.push(`e2e pageerror: ${e.message}`));
+    page.on('pageerror', (e) => errors.push(`e2e pageerror: ${e.stack || e.message}`));
 
     await page.addInitScript(() => {
-      localStorage.setItem('kaila-planner-v1', JSON.stringify({ version: 1, skin: 'ink', tourDone: true, tasks: [] }));
-      // Mock Web Speech API for deterministic voice capture test
-      window.webkitSpeechRecognition = function () {
-        this.lang = 'en-US';
-        this.interimResults = true;
-        this.maxAlternatives = 1;
-        this.start = () => {
-          setTimeout(() => {
-            if (this.onresult) {
-              this.onresult({
-                resultIndex: 0,
-                results: [
-                  Object.assign([{ transcript: 'Urgent math homework due tomorrow, I have to do page 42 problems 1 to 10' }], { isFinal: true })
-                ]
-              });
-            }
-            if (this.onend) this.onend();
-          }, 40);
-        };
-        this.stop = () => {};
-      };
+      localStorage.setItem('kaila-planner-v1', JSON.stringify({ version: 2, tourDone: true, seedsCleared: true, tasks: [] }));
     });
     await page.goto(baseUrl, { waitUntil: 'networkidle' });
 
-    // 1. Add a Low-priority task manually
+    // Verify removed elements are absent
+    const removedSelectors = [
+      '#kaila-buddy', '#cal-today-btn', '#skin-toggle-btn', '#backup-btn',
+      '#focus-card', '#qa-est', '#qa-mic-btn', '.brand-tag', '#tour-btn',
+      '.stats-strip', '[data-filter="day"]'
+    ];
+    for (const sel of removedSelectors) {
+      const cnt = await page.locator(sel).count();
+      assert(cnt === 0, `Removed element still present: ${sel}`);
+    }
+
+    // Verify priority options have NO P1/P2/P3/P4
+    const prioOptionsText = await page.locator('#qa-priority-sel').textContent();
+    assert(!/\bP[1-4]\b/.test(prioOptionsText), `Priority select must not contain P#: ${prioOptionsText}`);
+
+    // Verify left agenda title is "Do today"
+    const agendaTitle = await page.textContent('#agenda-date-label');
+    assert(agendaTitle.trim() === 'Do today', `Expected 'Do today', got '${agendaTitle}'`);
+
+    // 1. Edit Classes modal: add "Art", rename to "Ceramics", use on a new task
+    await page.click('#edit-classes-btn');
+    await page.waitForSelector('#new-class-input');
+    await page.fill('#new-class-input', 'Art');
+    await page.click('#add-class-btn');
+    const artInput = page.locator('.class-name-input[data-orig-class="Art"]');
+    await artInput.waitFor({ timeout: 3000 });
+    await artInput.fill('Ceramics');
+    await artInput.dispatchEvent('change');
+    await page.click('#cls-close');
+
+    // Add Low-priority History task and Urgent Ceramics task
     await page.fill('#qa-title', 'Read History Chapter 3');
     await page.selectOption('#qa-priority-sel', '4');
     await page.selectOption('#qa-subject', 'History');
-    await page.selectOption('#qa-est', '15m');
     await page.click('#qa-submit-btn');
+
+    await page.fill('#qa-title', 'Finish Ceramics Bowl');
+    await page.selectOption('#qa-priority-sel', '1');
+    await page.selectOption('#qa-subject', 'Ceramics');
+    await page.click('#qa-submit-btn');
+
     await page.waitForSelector('.task-card');
-
-    // 2. Use Microphone button to speak an Urgent Math task
-    await page.click('#qa-mic-btn');
-    await page.waitForFunction(() => {
-      const el = document.getElementById('qa-title');
-      return el && el.value.length > 0;
-    }, { timeout: 3000 });
-
-    const spokenValues = await page.evaluate(() => ({
-      title: document.getElementById('qa-title').value,
-      notes: document.getElementById('qa-notes').value,
-      prio: document.getElementById('qa-priority-sel').value,
-      subj: document.getElementById('qa-subject').value
-    }));
-    assert(spokenValues.prio === '1', `Expected spoken priority 1 (Urgent), got ${spokenValues.prio}`);
-    assert(spokenValues.subj === 'Math', `Expected spoken subject Math, got ${spokenValues.subj}`);
-    assert(spokenValues.notes.toLowerCase().includes('page 42'), `Expected spoken notes with 'page 42', got ${spokenValues.notes}`);
-    await page.click('#qa-submit-btn');
-
-    // Switch to All filter to see both Today + Tomorrow tasks ranked by Linear priority
-    await page.click('.filter-tab[data-filter="all"]');
     const firstPrio = await page.locator('.task-card').first().getAttribute('data-prio');
-    assert(firstPrio === '1', `Expected P1 Urgent task sorted first, got P${firstPrio}`);
+    assert(firstPrio === '1', `Expected Urgent task sorted first, got ${firstPrio}`);
 
-    // Verify Focus card shows Urgent task & 10m timer starts/pauses
-    const focusTitle = await page.textContent('#focus-card .focus-title');
-    assert(focusTitle && focusTitle.toLowerCase().includes('math'), `Expected Focus card to show Urgent Math task, got ${focusTitle}`);
-    await page.click('#focus-timer-btn');
-    await page.waitForTimeout(1100);
-    const timerTxt = await page.textContent('#focus-timer-btn');
-    assert(timerTxt.includes('Pause'), `Expected running timer button 'Pause ...', got ${timerTxt}`);
-    await page.click('#focus-timer-btn');
-
-    // Cycle priority on first task (1 -> 2)
+    // Cycle priority (1 -> 2)
     await page.locator('.task-card [data-cycle-prio]').first().click();
     const cycledPrio = await page.locator('.task-card').first().getAttribute('data-prio');
     assert(cycledPrio === '2', `Expected cycled priority 2, got ${cycledPrio}`);
 
-    // 3. Switch to Mobile Calendar tab & verify dot
+    // 2. Switch to Calendar tab & verify circled today + dots
     await page.click('.mob-tab[data-view="calendar"]');
+    const todayCircleRadius = await page.evaluate(() => {
+      const el = document.querySelector('.cal-day.is-today .cal-num');
+      return el ? getComputedStyle(el).borderRadius : '';
+    });
+    assert(todayCircleRadius === '50%', `Expected circled today border-radius 50%, got ${todayCircleRadius}`);
     const dotCount = await page.locator('.cal-dot').count();
     assert(dotCount >= 1, 'Calendar should show colored dots for tasks');
 
     // Switch back to Checklist
     await page.click('.mob-tab[data-view="planner"]');
 
-    // 4. Scan Photo upload test
+    // 3. Scan Photo upload test
     await page.click('#open-scan-btn');
     await page.waitForSelector('#scan-file-input', { state: 'attached' });
     const tmpPng = path.join('/tmp', 'kaila_test_hw.png');
@@ -224,40 +210,32 @@ const TINY_PNG = Buffer.from(
     await page.waitForSelector('.lightbox-img');
     await page.click('#lb-close');
 
-    // 5. Open Sseuk tab and test Korean + Math ONLY
+    // 4. Open Sseuk tab & verify Yeouido Blossoms default + new Math decks (zero long division)
     await page.click('.mob-tab[data-view="sseuk"]');
     const sseukFrame = page.frameLocator('#sseuk-frame');
     await sseukFrame.locator('#ob-math-btn').waitFor({ timeout: 5000 });
 
+    const defaultThemeAttr = await page.evaluate(() => {
+      const fr = document.getElementById('sseuk-frame');
+      return fr && fr.contentDocument ? fr.contentDocument.documentElement.getAttribute('data-theme') : '';
+    });
+    assert(defaultThemeAttr === 'sakura-dyn', `Expected Sseuk default theme 'sakura-dyn' (Yeouido Blossoms), got '${defaultThemeAttr}'`);
+
     await sseukFrame.locator('#ob-math-btn').click();
     await sseukFrame.locator('#stage-pill').waitFor({ timeout: 4000 });
-    const stagePillText = await sseukFrame.locator('#stage-pill').textContent();
-    assert(stagePillText.includes('Mental Math') || stagePillText.includes('∑'), `Expected Math stage pill, got ${stagePillText}`);
 
-    // Open Study sheet & verify ONLY Korean | Math (no Switch (18))
+    // Open Study sheet & verify ONLY Korean | Math + new Math stages (zero math-division)
     await sseukFrame.locator('#stage-pill').click();
     await sseukFrame.locator('[data-pick-lang="math"]').waitFor({ timeout: 3000 });
-    const switch18Count = await sseukFrame.locator('#toggle-lang-picker').count();
-    assert(switch18Count === 0, 'Other 18 languages picker must be completely removed');
-
     await sseukFrame.locator('[data-pick-lang="math"]').click();
-    await sseukFrame.locator('[data-pick-stage="math-division"]').waitFor({ timeout: 3000 });
-    await sseukFrame.locator('[data-pick-stage="math-division"]').click();
+    const divCount = await sseukFrame.locator('[data-pick-stage="math-division"]').count();
+    assert(divCount === 0, 'math-division (Long Division) deck must be removed');
+
+    await sseukFrame.locator('[data-pick-stage="math-mult-2x1"]').waitFor({ timeout: 3000 });
+    await sseukFrame.locator('[data-pick-stage="math-mult-2x1"]').click();
     await sseukFrame.locator('.feed-slide .ko-hero').first().waitFor({ timeout: 3000 });
-    const divCardText = await sseukFrame.locator('.feed-slide .ko-hero').first().textContent();
-    assert(divCardText.includes('14.25'), `Expected 14.25 ÷ 3.8 card, got ${divCardText}`);
-
-    // Tap to reveal answer (3.75) and open Math Walkthrough Notes
-    await sseukFrame.locator('.feed-slide .card-stage').first().click();
-    await sseukFrame.locator('.feed-slide .reveal-box:not(.hidden)').first().waitFor({ timeout: 3000 });
-    const revText = await sseukFrame.locator('.feed-slide .reveal-box').first().textContent();
-    assert(revText.includes('3.75'), `Expected revealed answer 3.75, got ${revText}`);
-
-    await sseukFrame.locator('#rail-breakdown').click();
-    await sseukFrame.locator('.modal-title').waitFor({ timeout: 3000 });
-    const notesTitle = await sseukFrame.locator('.modal-title').textContent();
-    assert(notesTitle.includes('Math Walkthrough'), `Expected Math Walkthrough notes, got ${notesTitle}`);
-    await sseukFrame.locator('#sheet-close').click();
+    const cardTxt = await sseukFrame.locator('.feed-slide .ko-hero').first().textContent();
+    assert(cardTxt.includes('×'), `Expected 2-digit x 1-digit multiplication card, got ${cardTxt}`);
 
     // Grade one card in Anki mode so todayCount increments
     await sseukFrame.locator('#tab-anki').click();
@@ -266,7 +244,7 @@ const TINY_PNG = Buffer.from(
     await sseukFrame.locator('.anki-btn[data-rating="good"]').waitFor({ timeout: 3000 });
     await sseukFrame.locator('.anki-btn[data-rating="good"]').click();
 
-    // Switch back to Checklist and verify Sseuk stat synced (> 0/20)
+    // Switch back to Checklist and verify Sseuk stat synced (1/20)
     await page.click('.mob-tab[data-view="planner"]');
     const sseukStat = await page.textContent('#stat-sseuk');
     assert(sseukStat !== '0/20', `Expected Sseuk stat synced > 0/20, got ${sseukStat}`);

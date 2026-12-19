@@ -8,12 +8,12 @@
     langId: 'ko',
     cards: [
       {
-        front: '14.25 ÷ 3.8',
-        back: '3.75',
-        hint: 'Shift decimal 1 place right → 142.5 ÷ 38',
-        example: '38 × 3 = 114, remainder 28.5 → 38 × 0.75 = 28.5',
-        notes: 'Always make the divisor (outside number) a whole number first!',
-        tags: ['math', 'division']
+        front: '24 × 6',
+        back: '144',
+        hint: 'Split 24 into 20 + 4, multiply each by 6',
+        example: '20 × 6 = 120, 4 × 6 = 24 → 120 + 24 = 144',
+        notes: 'Break 2-digit multiplication into tens + ones!',
+        tags: ['math', 'multiplication']
       },
       {
         front: '−2x > 10',

@@ -1,15 +1,15 @@
-const APP_CACHE = 'kaila-sseuk-v1';
+const APP_CACHE = 'kaila-sseuk-v2';
 const AUDIO_CACHE = 'sseuk-audio-v1';
 
 const ASSETS = [
   './',
   './index.html',
   './css/sseuk.css?v=30',
-  './js/fsrs.js?v=31',
-  './js/curriculum.js?v=31',
-  './js/math_curriculum.js?v=31',
-  './js/languages.js?v=31',
-  './js/decks.js?v=31',
+  './js/fsrs.js?v=32',
+  './js/curriculum.js?v=32',
+  './js/math_curriculum.js?v=32',
+  './js/languages.js?v=32',
+  './js/decks.js?v=32',
   './js/onboarding.js?v=31',
   './js/scenes.js?v=31',
   './js/app.js?v=31',

@@ -1,4 +1,4 @@
-// Sseuk (쓱) — Kaila's Tailored Math Curriculum (Mental Math, Decimal Long Division, Inequalities, Fractions & PEMDAS)
+// Sseuk (쓱) — Kaila's Math Curriculum (1x1 & 2x1 Multiplication, 2x1 & 2x2 Add/Sub, Inequalities)
 (function (global) {
   'use strict';
 
@@ -23,143 +23,161 @@
   }
 
   const MATH_CARDS = [
-    // 1. Mental Math Sprint (24)
-    m('mm-7x8', 'math-mental', '7 × 8', '56', '7 × 8 = 56 (5-6-7-8 trick: 56 = 7 × 8)', 'Anchor fact: 7×7 = 49, plus 7 = 56.', ['54', '58']),
-    m('mm-84d7', 'math-mental', '84 ÷ 7', '12', 'Split 84 into 70 + 14 → 10 + 2 = 12', 'Break big numbers into friendly multiples of 7.', ['11', '14']),
-    m('mm-96d8', 'math-mental', '96 ÷ 8', '12', 'Split 96 into 80 + 16 → 10 + 2 = 12', '8 × 12 = 96.', ['14', '11']),
-    m('mm-144d12', 'math-mental', '144 ÷ 12', '12', '12 × 12 = 144', 'Square fact: 12² = 144.', ['14', '11']),
-    m('mm-24x5', 'math-mental', '24 × 5', '120', 'Half of 24 = 12, then × 10 → 120', '×5 shortcut: cut in half, add a zero!', ['110', '140']),
-    m('mm-36x5', 'math-mental', '36 × 5', '180', 'Half of 36 = 18, then × 10 → 180', '×5 = ÷ 2 × 10.', ['160', '190']),
-    m('mm-16x25', 'math-mental', '16 × 25', '400', '16 ÷ 4 = 4, then 4 × 100 = 400', '×25 shortcut: divide by 4, multiply by 100!', ['350', '425']),
-    m('mm-28x25', 'math-mental', '28 × 25', '700', '28 ÷ 4 = 7, then 7 × 100 = 700', '4 quarters make 100.', ['650', '725']),
-    m('mm-14x9', 'math-mental', '14 × 9', '126', '14 × 10 = 140, minus 14 = 126', '×9 shortcut: ×10 minus the number itself.', ['124', '136']),
-    m('mm-23x9', 'math-mental', '23 × 9', '207', '23 × 10 = 230, minus 23 = 207', '230 − 20 = 210, minus 3 = 207.', ['217', '197']),
-    m('mm-15x12', 'math-mental', '15 × 12', '180', '15 × 10 (150) + 15 × 2 (30) = 180', 'Double & half: 30 × 6 = 180.', ['160', '170']),
-    m('mm-18x15', 'math-mental', '18 × 15', '270', 'Half of 18 (9) × Double 15 (30) = 270', 'Double-and-half turns ×15 into ×30!', ['240', '290']),
-    m('mm-100m37', 'math-mental', '100 − 37', '63', '37 + 3 = 40, + 60 = 100 → 63', 'Tens digits add to 9, ones digits add to 10.', ['67', '73']),
-    m('mm-10m365', 'math-mental', '10 − 3.65', '6.35', '3.65 + 0.35 = 4.00, + 6 = 10 → 6.35', 'Make whole dollars first: 65¢ + 35¢ = $1.', ['6.45', '7.35']),
-    m('mm-45p38', 'math-mental', '45 + 38', '83', '45 + 40 = 85, minus 2 = 83', 'Round 38 up to 40, then adjust by 2.', ['73', '85']),
-    m('mm-63d9', 'math-mental', '6.3 ÷ 9', '0.7', '63 ÷ 9 = 7, keep 1 decimal place → 0.7', 'Do whole-number division first, then place the decimal.', ['0.07', '7']),
-    m('mm-04x06', 'math-mental', '0.4 × 0.6', '0.24', '4 × 6 = 24; 2 total decimal places → 0.24', 'Count decimal places in BOTH factors.', ['2.4', '0.024']),
-    m('mm-36x10', 'math-mental', '3.65 × 100', '365', 'Multiplying by 100 shifts the decimal 2 places right.', 'Two zeros in 100 = 2 jumps right.', ['36.5', '3650']),
-    m('mm-48d100', 'math-mental', '48.2 ÷ 100', '0.482', 'Dividing by 100 shifts the decimal 2 places left.', 'Dividing by 10/100/1000 makes the number smaller.', ['4.82', '4820']),
-    m('mm-135d5', 'math-mental', '135 ÷ 5', '27', 'Double 135 = 270, then ÷ 10 → 27', '÷5 shortcut: double it, then drop a zero / shift left!', ['25', '29']),
-    m('mm-72d6', 'math-mental', '72 ÷ 6', '12', '60 ÷ 6 (10) + 12 ÷ 6 (2) = 12', '6 × 12 = 72.', ['14', '11']),
-    m('mm-108d9', 'math-mental', '108 ÷ 9', '12', '90 ÷ 9 (10) + 18 ÷ 9 (2) = 12', 'Digits of ×9 multiples add to 9: 1+0+8 = 9.', ['11', '13']),
-    m('mm-15pct60', 'math-mental', '15% of 60', '9', '10% of 60 = 6; 5% = 3; 6 + 3 = 9', 'Always find 10% first (move decimal 1 left).', ['8', '12']),
-    m('mm-20pct45', 'math-mental', '20% of 45', '9', '10% of 45 = 4.5; double it → 9', '20% is 1/5 → 45 ÷ 5 = 9.', ['7.5', '11']),
+    // 1. 1-Digit x 1-Digit Multiplication (24)
+    m('m1-3x4', 'math-mult-1x1', '3 × 4', '12', '3 groups of 4 → 4 + 4 + 4 = 12', 'Double 3 is 6, double again is 12.', ['14', '16']),
+    m('m1-3x7', 'math-mult-1x1', '3 × 7', '21', '2 × 7 = 14, plus 7 = 21', 'Think 7 + 7 + 7 = 21.', ['24', '18']),
+    m('m1-3x8', 'math-mult-1x1', '3 × 8', '24', '2 × 8 = 16, plus 8 = 24', 'Count by 8s: 8, 16, 24.', ['21', '27']),
+    m('m1-3x9', 'math-mult-1x1', '3 × 9', '27', '3 × 10 = 30, minus 3 = 27', 'Digits of 9s facts always add to 9 (2 + 7 = 9).', ['24', '28']),
+    m('m1-4x6', 'math-mult-1x1', '4 × 6', '24', 'Double 6 is 12, double 12 is 24', '×4 shortcut: double twice!', ['20', '28']),
+    m('m1-4x7', 'math-mult-1x1', '4 × 7', '28', 'Double 7 is 14, double 14 is 28', '×4 = double, then double again.', ['24', '32']),
+    m('m1-4x8', 'math-mult-1x1', '4 × 8', '32', 'Double 8 is 16, double 16 is 32', '4 × 8 = 32.', ['28', '36']),
+    m('m1-4x9', 'math-mult-1x1', '4 × 9', '36', '4 × 10 = 40, minus 4 = 36', '3 + 6 = 9.', ['32', '34']),
+    m('m1-5x6', 'math-mult-1x1', '5 × 6', '30', 'Half of 6 is 3, add a 0 → 30', '×5 with even numbers: cut in half, add 0.', ['25', '35']),
+    m('m1-5x7', 'math-mult-1x1', '5 × 7', '35', '5 × 6 = 30, plus 5 = 35', 'All ×5 facts end in 0 or 5.', ['30', '40']),
+    m('m1-5x8', 'math-mult-1x1', '5 × 8', '40', 'Half of 8 is 4, add a 0 → 40', '5 × 8 = 40.', ['35', '45']),
+    m('m1-5x9', 'math-mult-1x1', '5 × 9', '45', '5 × 10 = 50, minus 5 = 45', '4 + 5 = 9.', ['40', '54']),
+    m('m1-6x6', 'math-mult-1x1', '6 × 6', '36', '6 × 5 = 30, plus 6 = 36', 'Square fact: 6² = 36.', ['32', '42']),
+    m('m1-6x7', 'math-mult-1x1', '6 × 7', '42', '6 × 6 = 36, plus 6 = 42', 'Anchor: 6 × 7 = 42.', ['36', '48']),
+    m('m1-6x8', 'math-mult-1x1', '6 × 8', '48', '5 × 8 = 40, plus 8 = 48', 'Rhyme: 6 × 8 is 48!', ['42', '54']),
+    m('m1-6x9', 'math-mult-1x1', '6 × 9', '54', '6 × 10 = 60, minus 6 = 54', '5 + 4 = 9.', ['48', '56']),
+    m('m1-7x7', 'math-mult-1x1', '7 × 7', '49', '7 × 7 = 49', 'Square fact: 7² = 49.', ['42', '56']),
+    m('m1-7x8', 'math-mult-1x1', '7 × 8', '56', '5-6-7-8 trick: 56 = 7 × 8', '7 × 7 = 49, plus 7 = 56.', ['54', '58']),
+    m('m1-7x9', 'math-mult-1x1', '7 × 9', '63', '7 × 10 = 70, minus 7 = 63', '6 + 3 = 9.', ['56', '64']),
+    m('m1-8x8', 'math-mult-1x1', '8 × 8', '64', '8 × 8 = 64', 'Square fact: 8² = 64.', ['56', '72']),
+    m('m1-8x9', 'math-mult-1x1', '8 × 9', '72', '8 × 10 = 80, minus 8 = 72', '7 + 2 = 9.', ['64', '74']),
+    m('m1-9x9', 'math-mult-1x1', '9 × 9', '81', '9 × 10 = 90, minus 9 = 81', 'Square fact: 9² = 81.', ['72', '89']),
+    m('m1-6x4', 'math-mult-1x1', '6 × 4', '24', '6 × 2 = 12, double = 24', 'Same as 4 × 6 = 24.', ['22', '26']),
+    m('m1-9x7', 'math-mult-1x1', '9 × 7', '63', '70 − 7 = 63', '10 × 7 minus 7 = 63.', ['54', '67']),
 
-    // 2. Decimal Long Division (20)
-    m('md-1425d38', 'math-division', '14.25 ÷ 3.8', '3.75', 'Shift both decimals 1 right → 142.5 ÷ 38. 38×3=114, rem 28.5 → 38×0.75=28.5.', 'Make the outside divisor (3.8 → 38) a whole number FIRST!', ['3.25', '37.5']),
-    m('md-378d14', 'math-division', '37.8 ÷ 1.4', '27', 'Shift 1 right → 378 ÷ 14. 14×2=28 (rem 98), 14×7=98 → 27.', 'Same shift right on BOTH numbers keeps the answer identical.', ['2.7', '26']),
-    m('md-378d45', 'math-division', '37.8 ÷ 4.5', '8.4', 'Shift 1 right → 378 ÷ 45. 45×8=360, rem 18 → 18÷45 = 0.4 → 8.4.', 'Sanity check: 4.5 × 8 = 36, close to 37.8!', ['8.2', '0.84']),
-    m('md-144d36', 'math-division', '14.4 ÷ 3.6', '4', 'Shift 1 right → 144 ÷ 36 = 4 (36 × 4 = 144).', 'Double 36 = 72, double 72 = 144!', ['0.4', '40']),
-    m('md-225d25', 'math-division', '22.5 ÷ 2.5', '9', 'Shift 1 right → 225 ÷ 25 = 9 quarters in $2.25!', 'Think money: $2.25 ÷ $0.25 = 9.', ['8', '0.9']),
-    m('md-75d025', 'math-division', '7.5 ÷ 0.25', '30', 'Shift 2 right → 750 ÷ 25 = 30.', 'Dividing by 0.25 is the same as multiplying by 4!', ['3', '300']),
-    m('md-945d15', 'math-division', '9.45 ÷ 1.5', '6.3', 'Shift 1 right → 94.5 ÷ 15. 15×6=90, rem 4.5 → 4.5÷15=0.3 → 6.3.', 'Bring the decimal straight UP once divisor is whole.', ['6.5', '0.63']),
-    m('md-186d06', 'math-division', '18.6 ÷ 0.6', '31', 'Shift 1 right → 186 ÷ 6 = 31.', '18÷6 = 3, 6÷6 = 1 → 31.', ['3.1', '310']),
-    m('md-56d07', 'math-division', '5.6 ÷ 0.07', '80', 'Shift 2 right → 560 ÷ 7 = 80.', 'Add a 0 when shifting past the last digit of 5.6!', ['8', '0.8']),
-    m('md-432d12', 'math-division', '4.32 ÷ 1.2', '3.6', 'Shift 1 right → 43.2 ÷ 12. 12×3=36, rem 7.2 → 72÷12=6 → 3.6.', 'Estimate: ~4 ÷ 1 = 4, so 3.6 makes sense.', ['3.4', '36']),
-    m('md-126d04', 'math-division', '12.6 ÷ 0.4', '31.5', 'Shift 1 right → 126 ÷ 4 = 31 remainder 2 → 2/4 = 0.5 → 31.5.', 'Remainder 2 over 4 is 0.5.', ['3.15', '31.2']),
-    m('md-156d24', 'math-division', '15.6 ÷ 2.4', '6.5', 'Shift 1 right → 156 ÷ 24. 24×6=144, rem 12 → 12/24=0.5 → 6.5.', 'Check: 2.4 × 6 = 14.4 + half of 2.4 (1.2) = 15.6.', ['6.2', '5.5']),
-    m('md-81d27', 'math-division', '8.1 ÷ 2.7', '3', 'Shift 1 right → 81 ÷ 27 = 3.', '27 × 3 = 81.', ['0.3', '30']),
-    m('md-096d12', 'math-division', '0.96 ÷ 1.2', '0.8', 'Shift 1 right → 9.6 ÷ 12 = 0.8.', '96 ÷ 12 = 8, keep decimal straight up → 0.8.', ['8', '0.08']),
-    m('md-648d18', 'math-division', '6.48 ÷ 1.8', '3.6', 'Shift 1 right → 64.8 ÷ 18. 18×3=54, rem 10.8 → 18×6=108 → 3.6.', '18 × 3 = 54, 18 × 4 = 72.', ['3.4', '3.8']),
-    m('md-45d015', 'math-division', '4.5 ÷ 0.15', '30', 'Shift 2 right → 450 ÷ 15 = 30.', '45 ÷ 15 = 3, plus the trailing 0 → 30.', ['3', '300']),
-    m('md-273d35', 'math-division', '27.3 ÷ 3.5', '7.8', 'Shift 1 right → 273 ÷ 35. 35×7=245, rem 28 → 280÷35=8 → 7.8.', '35 × 2 = 70, so 35 × 8 = 280!', ['7.6', '8.2']),
-    m('md-112d16', 'math-division', '11.2 ÷ 1.6', '7', 'Shift 1 right → 112 ÷ 16 = 7.', '16 × 7 = (10×7) + (6×7) = 70 + 42 = 112.', ['6', '8']),
-    m('md-rule-shift', 'math-division', 'First step for 14.25 ÷ 3.78?', 'Shift both 2 places right', '14.25 ÷ 3.78 → 1425 ÷ 378.', 'Shift ONLY as many places as needed to make the DIVISOR whole!', ['Shift 1 place right', 'Ignore the decimals']),
-    m('md-rule-bigger', 'math-division', 'Is 12 ÷ 0.5 bigger or smaller than 12?', 'Bigger (24)', 'Dividing by a number between 0 and 1 makes the answer BIGGER.', 'Think: how many $0.50 coins fit in $12? 24!', ['Smaller (6)', 'Same (12)']),
+    // 2. 2-Digit x 1-Digit Multiplication (24)
+    m('m2-12x3', 'math-mult-2x1', '12 × 3', '36', '10 × 3 (30) + 2 × 3 (6) = 36', 'Split tens + ones, then add!', ['32', '39']),
+    m('m2-14x3', 'math-mult-2x1', '14 × 3', '42', '10 × 3 (30) + 4 × 3 (12) = 42', '30 + 12 = 42.', ['38', '44']),
+    m('m2-15x4', 'math-mult-2x1', '15 × 4', '60', '10 × 4 (40) + 5 × 4 (20) = 60', '15 × 2 = 30, double = 60.', ['50', '64']),
+    m('m2-16x5', 'math-mult-2x1', '16 × 5', '80', '10 × 5 (50) + 6 × 5 (30) = 80', 'Half of 16 is 8, add a 0 → 80.', ['75', '85']),
+    m('m2-18x3', 'math-mult-2x1', '18 × 3', '54', '10 × 3 (30) + 8 × 3 (24) = 54', 'Or 20 × 3 (60) − 2 × 3 (6) = 54.', ['48', '56']),
+    m('m2-19x4', 'math-mult-2x1', '19 × 4', '76', '20 × 4 (80) − 1 × 4 (4) = 76', 'Round 19 up to 20, then subtract 4!', ['72', '84']),
+    m('m2-21x4', 'math-mult-2x1', '21 × 4', '84', '20 × 4 (80) + 1 × 4 (4) = 84', '80 + 4 = 84.', ['81', '88']),
+    m('m2-23x3', 'math-mult-2x1', '23 × 3', '69', '20 × 3 (60) + 3 × 3 (9) = 69', '60 + 9 = 69.', ['66', '72']),
+    m('m2-24x4', 'math-mult-2x1', '24 × 4', '96', '20 × 4 (80) + 4 × 4 (16) = 96', '80 + 16 = 96.', ['86', '92']),
+    m('m2-25x6', 'math-mult-2x1', '25 × 6', '150', '4 quarters = 100, 2 more quarters = 50 → 150', 'Think money: 6 quarters = $1.50!', ['125', '160']),
+    m('m2-27x4', 'math-mult-2x1', '27 × 4', '108', '20 × 4 (80) + 7 × 4 (28) = 108', '80 + 28 = 108.', ['98', '112']),
+    m('m2-32x4', 'math-mult-2x1', '32 × 4', '128', '30 × 4 (120) + 2 × 4 (8) = 128', '120 + 8 = 128.', ['124', '132']),
+    m('m2-34x3', 'math-mult-2x1', '34 × 3', '102', '30 × 3 (90) + 4 × 3 (12) = 102', '90 + 12 = 102.', ['92', '104']),
+    m('m2-36x5', 'math-mult-2x1', '36 × 5', '180', '30 × 5 (150) + 6 × 5 (30) = 180', 'Half of 36 is 18, add a 0 → 180.', ['160', '190']),
+    m('m2-42x6', 'math-mult-2x1', '42 × 6', '252', '40 × 6 (240) + 2 × 6 (12) = 252', '240 + 12 = 252.', ['242', '262']),
+    m('m2-45x4', 'math-mult-2x1', '45 × 4', '180', '45 × 2 = 90, double 90 = 180', '40 × 4 (160) + 5 × 4 (20) = 180.', ['160', '200']),
+    m('m2-46x7', 'math-mult-2x1', '46 × 7', '322', '40 × 7 (280) + 6 × 7 (42) = 322', '280 + 42 = 322.', ['312', '332']),
+    m('m2-53x4', 'math-mult-2x1', '53 × 4', '212', '50 × 4 (200) + 3 × 4 (12) = 212', '200 + 12 = 212.', ['202', '224']),
+    m('m2-64x3', 'math-mult-2x1', '64 × 3', '192', '60 × 3 (180) + 4 × 3 (12) = 192', '180 + 12 = 192.', ['182', '196']),
+    m('m2-68x5', 'math-mult-2x1', '68 × 5', '340', 'Half of 68 is 34, add a 0 → 340', '60 × 5 (300) + 8 × 5 (40) = 340.', ['320', '350']),
+    m('m2-72x6', 'math-mult-2x1', '72 × 6', '432', '70 × 6 (420) + 2 × 6 (12) = 432', '420 + 12 = 432.', ['422', '442']),
+    m('m2-75x4', 'math-mult-2x1', '75 × 4', '300', '75 × 2 = 150, double 150 = 300', '70 × 4 (280) + 5 × 4 (20) = 300.', ['280', '320']),
+    m('m2-84x5', 'math-mult-2x1', '84 × 5', '420', 'Half of 84 is 42, add a 0 → 420', '80 × 5 (400) + 4 × 5 (20) = 420.', ['410', '440']),
+    m('m2-89x6', 'math-mult-2x1', '89 × 6', '534', '90 × 6 (540) − 1 × 6 (6) = 534', 'Round 89 up to 90, then subtract 6!', ['524', '544']),
 
-    // 3. Inequalities & Equations (20)
-    m('mi-flip1', 'math-inequalities', '−2x > 10', 'x < −5', 'Divide both sides by −2 AND flip > to <.', 'Golden Rule: multiply or divide by a NEGATIVE → FLIP the sign!', ['x > −5', 'x < 5']),
-    m('mi-flip2', 'math-inequalities', '−3x ≤ 12', 'x ≥ −4', 'Divide by −3 and flip ≤ to ≥ → x ≥ −4.', 'Check x = 0: −3(0) = 0 ≤ 12 ✓ (0 ≥ −4).', ['x ≤ −4', 'x ≥ 4']),
-    m('mi-noflip', 'math-inequalities', '4x > −20', 'x > −5', 'Dividing by POSITIVE 4 does NOT flip the sign!', 'Only a NEGATIVE divisor/multiplier flips the sign.', ['x < −5', 'x > 5']),
-    m('mi-2step1', 'math-inequalities', '2x + 3 < 11', 'x < 4', 'Subtract 3 → 2x < 8; divide by 2 → x < 4.', 'Undo +/− first, then ×/÷.', ['x < 7', 'x > 4']),
-    m('mi-2step2', 'math-inequalities', '−3x + 1 > 10', 'x < −3', 'Subtract 1 → −3x > 9; divide by −3 & flip → x < −3.', 'Double-check: x = −4 → −3(−4)+1 = 13 > 10 ✓.', ['x > −3', 'x < 3']),
-    m('mi-2step3', 'math-inequalities', '5 − x ≥ 2', 'x ≤ 3', 'Subtract 5 → −x ≥ −3; divide by −1 & flip → x ≤ 3.', 'Test x = 2: 5 − 2 = 3 ≥ 2 ✓.', ['x ≥ 3', 'x ≤ −3']),
-    m('mi-divneg', 'math-inequalities', 'x / −4 < 3', 'x > −12', 'Multiply both sides by −4 and flip < to > → x > −12.', 'Multiplying by a negative also flips the sign!', ['x < −12', 'x > 12']),
-    m('mi-eq1', 'math-inequalities', '3(x − 2) = 15', 'x = 7', 'Divide by 3 → x − 2 = 5 → x = 7.', 'Or distribute: 3x − 6 = 15 → 3x = 21 → x = 7.', ['x = 5', 'x = 9']),
-    m('mi-eq2', 'math-inequalities', '4x − 7 = 2x + 9', 'x = 8', 'Subtract 2x → 2x − 7 = 9; add 7 → 2x = 16 → x = 8.', 'Move variables to one side, numbers to the other.', ['x = 1', 'x = 4']),
-    m('mi-circle1', 'math-inequalities', 'Graphing x > 3: open or closed dot?', 'Open circle (○) → right', '> and < use an OPEN circle (3 is NOT included).', 'No equals bar = open dot.', ['Closed circle (●) → right', 'Open circle (○) → left']),
-    m('mi-circle2', 'math-inequalities', 'Graphing x ≤ −2: open or closed dot?', 'Closed circle (●) → left', '≤ and ≥ use a CLOSED dot (−2 IS included).', 'Equals bar underneath = filled-in dot.', ['Open circle (○) → left', 'Closed circle (●) → right']),
-    m('mi-atleast', 'math-inequalities', '"At least 10" means which symbol?', '≥ 10', 'At least 10 = 10 or MORE (x ≥ 10).', 'You must be "at least 10" = 10 is okay, or higher.', ['≤ 10', '> 10']),
-    m('mi-atmost', 'math-inequalities', '"At most 5" means which symbol?', '≤ 5', 'At most 5 = 5 or LESS (x ≤ 5).', 'Maximum allowed is 5.', ['≥ 5', '< 5']),
-    m('mi-nofewer', 'math-inequalities', '"No more than 12" means:', '≤ 12', 'Cannot go above 12 → 12 or less (x ≤ 12).', '"No more than" = maximum.', ['≥ 12', '< 12']),
-    m('mi-check', 'math-inequalities', 'Is x = −3 a solution to x < −2?', 'Yes (−3 is left of −2)', 'On the number line, −3 is farther left than −2, so −3 < −2.', 'With negatives, bigger digit = smaller number!', ['No (−3 is bigger)', 'Only if ≤']),
-    m('mi-2step4', 'math-inequalities', '(x / 2) − 4 ≤ 1', 'x ≤ 10', 'Add 4 → x / 2 ≤ 5; multiply by 2 → x ≤ 10.', 'Positive multiplier 2 keeps the sign ≤.', ['x ≤ −6', 'x ≥ 10']),
-    m('mi-dist', 'math-inequalities', '−2(x + 3) < 4', 'x > −5', 'Divide by −2 & flip → x + 3 > −2; subtract 3 → x > −5.', 'Test x = 0: −2(3) = −6 < 4 ✓.', ['x < −5', 'x > −1']),
-    m('mi-frac', 'math-inequalities', '⅔x = 12', 'x = 18', 'Multiply both sides by 3/2: 12 × 3 ÷ 2 = 18.', 'Multiply by the reciprocal to clear a fraction.', ['x = 8', 'x = 24']),
-    m('mi-same', 'math-inequalities', '−x = −9', 'x = 9', 'Divide both sides by −1 → x = 9.', 'Two negatives cancel to positive.', ['x = −9', 'x = 0']),
-    m('mi-word', 'math-inequalities', 'Budget $20, $4 per pen + $8 notebook:', '4p + 8 ≤ 20 (p ≤ 3)', 'Total cost cannot exceed $20 → 4p ≤ 12 → p ≤ 3.', 'Spending ≤ Budget.', ['4p + 8 ≥ 20', '4p − 8 ≤ 20']),
+    // 3. 2-Digit ± 1-Digit Addition & Subtraction (24)
+    m('as1-27p6', 'math-addsub-2x1', '27 + 6', '33', '27 + 3 = 30, plus 3 more = 33', 'Make the next ten first!', ['31', '34']),
+    m('as1-38p7', 'math-addsub-2x1', '38 + 7', '45', '38 + 2 = 40, plus 5 more = 45', '8 + 7 = 15 → 30 + 15 = 45.', ['43', '46']),
+    m('as1-47p8', 'math-addsub-2x1', '47 + 8', '55', '47 + 3 = 50, plus 5 = 55', 'Or add 10 (57) minus 2 = 55.', ['53', '56']),
+    m('as1-56p9', 'math-addsub-2x1', '56 + 9', '65', '56 + 10 = 66, minus 1 = 65', '+9 shortcut: +10, −1!', ['64', '67']),
+    m('as1-64p8', 'math-addsub-2x1', '64 + 8', '72', '64 + 6 = 70, plus 2 = 72', '4 + 8 = 12 → 60 + 12 = 72.', ['71', '74']),
+    m('as1-75p7', 'math-addsub-2x1', '75 + 7', '82', '75 + 5 = 80, plus 2 = 82', '5 + 7 = 12 → 70 + 12 = 82.', ['81', '83']),
+    m('as1-85p9', 'math-addsub-2x1', '85 + 9', '94', '85 + 10 = 95, minus 1 = 94', '+9 = +10 minus 1.', ['93', '96']),
+    m('as1-93p8', 'math-addsub-2x1', '93 + 8', '101', '93 + 7 = 100, plus 1 = 101', 'Cross 100 cleanly!', ['99', '102']),
+    m('as1-49p6', 'math-addsub-2x1', '49 + 6', '55', '49 + 1 = 50, plus 5 = 55', 'Fill 49 up to 50 first.', ['54', '56']),
+    m('as1-68p5', 'math-addsub-2x1', '68 + 5', '73', '68 + 2 = 70, plus 3 = 73', '8 + 5 = 13 → 60 + 13 = 73.', ['72', '74']),
+    m('as1-77p6', 'math-addsub-2x1', '77 + 6', '83', '77 + 3 = 80, plus 3 = 83', '7 + 6 = 13 → 70 + 13 = 83.', ['82', '84']),
+    m('as1-88p7', 'math-addsub-2x1', '88 + 7', '95', '88 + 2 = 90, plus 5 = 95', '8 + 7 = 15 → 80 + 15 = 95.', ['93', '96']),
+    m('as1-32m5', 'math-addsub-2x1', '32 − 5', '27', '32 − 2 = 30, minus 3 more = 27', 'Drop down to 30 first!', ['26', '28']),
+    m('as1-41m7', 'math-addsub-2x1', '41 − 7', '34', '41 − 1 = 40, minus 6 = 34', '40 − 6 = 34.', ['33', '35']),
+    m('as1-52m6', 'math-addsub-2x1', '52 − 6', '46', '52 − 2 = 50, minus 4 = 46', '50 − 4 = 46.', ['44', '48']),
+    m('as1-63m7', 'math-addsub-2x1', '63 − 7', '56', '63 − 3 = 60, minus 4 = 56', '60 − 4 = 56.', ['54', '57']),
+    m('as1-74m9', 'math-addsub-2x1', '74 − 9', '65', '74 − 10 = 64, plus 1 = 65', '−9 shortcut: −10, +1!', ['63', '66']),
+    m('as1-81m6', 'math-addsub-2x1', '81 − 6', '75', '81 − 1 = 80, minus 5 = 75', '80 − 5 = 75.', ['74', '76']),
+    m('as1-90m7', 'math-addsub-2x1', '90 − 7', '83', '10 − 7 = 3 → 83', '80 + (10 − 7) = 83.', ['82', '84']),
+    m('as1-54m8', 'math-addsub-2x1', '54 − 8', '46', '54 − 4 = 50, minus 4 = 46', '50 − 4 = 46.', ['44', '48']),
+    m('as1-65m8', 'math-addsub-2x1', '65 − 8', '57', '65 − 5 = 60, minus 3 = 57', '60 − 3 = 57.', ['56', '58']),
+    m('as1-83m9', 'math-addsub-2x1', '83 − 9', '74', '83 − 10 = 73, plus 1 = 74', '−9 = −10 + 1.', ['72', '75']),
+    m('as1-72m5', 'math-addsub-2x1', '72 − 5', '67', '72 − 2 = 70, minus 3 = 67', '70 − 3 = 67.', ['66', '68']),
+    m('as1-95m8', 'math-addsub-2x1', '95 − 8', '87', '95 − 5 = 90, minus 3 = 87', '90 − 3 = 87.', ['86', '88']),
 
-    // 4. Fractions, Decimals & Percents (18)
-    m('mf-14', 'math-fractions', '1/4 as decimal & %', '0.25 · 25%', '1 ÷ 4 = 0.25 = 25%', '1 quarter = 25¢.', ['0.4 · 40%', '0.14 · 14%']),
-    m('mf-34', 'math-fractions', '3/4 as decimal & %', '0.75 · 75%', '3 × 0.25 = 0.75 = 75%', '3 quarters = 75¢.', ['0.34 · 34%', '0.6 · 60%']),
-    m('mf-18', 'math-fractions', '1/8 as decimal & %', '0.125 · 12.5%', 'Half of 1/4 (0.25) = 0.125', 'Memorize 1/8 = 0.125!', ['0.18 · 18%', '0.25 · 25%']),
-    m('mf-38', 'math-fractions', '3/8 as a decimal', '0.375', '3 × 0.125 = 0.375', 'Or 0.25 + 0.125 = 0.375.', ['0.38', '0.625']),
-    m('mf-35', 'math-fractions', '3/5 as decimal & %', '0.6 · 60%', '3/5 = 6/10 = 0.60 = 60%', 'Scale denominator to 10 or 100!', ['0.35 · 35%', '0.65 · 65%']),
-    m('mf-23', 'math-fractions', '2/3 as decimal (approx)', '0.667 (66.7%)', '2 ÷ 3 = 0.666… (repeating)', '1/3 ≈ 0.333, 2/3 ≈ 0.667.', ['0.23', '0.75']),
-    m('mf-div1', 'math-fractions', '6 ÷ 1/2', '12', 'Keep 6 · Change ÷ to × · Flip 1/2 to 2 → 6 × 2 = 12.', 'How many halves in 6? 12!', ['3', '6']),
-    m('mf-div2', 'math-fractions', '3/4 ÷ 1/2', '1 1/2 (1.5)', '3/4 × 2/1 = 6/4 = 3/2 = 1.5', 'Keep-Change-Flip!', ['3/8', '2/3']),
-    m('mf-add', 'math-fractions', '1/3 + 1/4', '7/12', 'Common denominator 12: 4/12 + 3/12 = 7/12.', 'Never add denominators straight across!', ['2/7', '1/6']),
-    m('mf-sub', 'math-fractions', '3/4 − 1/3', '5/12', '9/12 − 4/12 = 5/12.', 'Common denominator is 12.', ['2/1', '1/2']),
-    m('mf-mul', 'math-fractions', '2/3 × 3/4', '1/2', 'Cross-cancel 3s → 2/4 = 1/2.', 'Simplify BEFORE multiplying!', ['5/7', '6/7']),
-    m('mf-pct1', 'math-fractions', '25% of 48', '12', '25% = 1/4 → 48 ÷ 4 = 12.', '25% = divide by 4.', ['16', '24']),
-    m('mf-pct2', 'math-fractions', '50% of 0.8', '0.4', 'Half of 0.8 = 0.4.', '50% = divide by 2.', ['4', '0.04']),
-    m('mf-pct3', 'math-fractions', '0.05 as a percent', '5%', 'Move decimal 2 places right: 0.05 → 5%.', '0.5 is 50%, 0.05 is 5%!', ['50%', '0.5%']),
-    m('mf-cmp', 'math-fractions', 'Which is larger: 5/8 or 3/4?', '3/4', '3/4 = 6/8, which is bigger than 5/8.', 'Match denominators to compare.', ['5/8', 'Equal']),
-    m('mf-mix', 'math-fractions', '2 3/4 as improper fraction', '11/4', '(2 × 4 + 3) / 4 = 11/4.', 'Multiply whole × bottom, add top.', ['9/4', '14/4']),
-    m('mf-prop', 'math-fractions', 'Solve: 3/5 = x/20', 'x = 12', '5 × 4 = 20, so 3 × 4 = 12.', 'Scale top and bottom by the same factor.', ['x = 15', 'x = 9']),
-    m('mf-tip', 'math-fractions', '20% tip on $35', '$7', '10% = $3.50; double it = $7.00.', '10% then double = instant 20%.', ['$5.50', '$8.50']),
+    // 4. 2-Digit ± 2-Digit Addition & Subtraction (24)
+    m('as2-24p35', 'math-addsub-2x2', '24 + 35', '59', '20 + 30 = 50, 4 + 5 = 9 → 59', 'Add tens, then ones.', ['58', '61']),
+    m('as2-36p27', 'math-addsub-2x2', '36 + 27', '63', '36 + 20 = 56, + 7 = 63', 'Add the tens first, then jump the ones!', ['61', '65']),
+    m('as2-45p38', 'math-addsub-2x2', '45 + 38', '83', '45 + 40 = 85, minus 2 = 83', 'Round 38 up to 40, then subtract 2.', ['73', '85']),
+    m('as2-56p27', 'math-addsub-2x2', '56 + 27', '83', '56 + 20 = 76, + 7 = 83', '50 + 20 (70) + 6 + 7 (13) = 83.', ['73', '84']),
+    m('as2-48p39', 'math-addsub-2x2', '48 + 39', '87', '48 + 40 = 88, minus 1 = 87', 'Round 39 up to 40, − 1.', ['77', '89']),
+    m('as2-64p28', 'math-addsub-2x2', '64 + 28', '92', '64 + 30 = 94, minus 2 = 92', 'Round 28 up to 30, − 2.', ['82', '94']),
+    m('as2-57p36', 'math-addsub-2x2', '57 + 36', '93', '57 + 30 = 87, + 6 = 93', '50 + 30 (80) + 13 = 93.', ['83', '94']),
+    m('as2-68p25', 'math-addsub-2x2', '68 + 25', '93', '68 + 2 = 70, + 23 = 93', 'Make 70 first, then add 23.', ['83', '95']),
+    m('as2-74p19', 'math-addsub-2x2', '74 + 19', '93', '74 + 20 = 94, minus 1 = 93', '+19 = +20 minus 1.', ['83', '95']),
+    m('as2-49p45', 'math-addsub-2x2', '49 + 45', '94', '50 + 45 = 95, minus 1 = 94', 'Round 49 up to 50, − 1.', ['84', '96']),
+    m('as2-37p48', 'math-addsub-2x2', '37 + 48', '85', '37 + 50 = 87, minus 2 = 85', 'Round 48 up to 50, − 2.', ['75', '87']),
+    m('as2-76p28', 'math-addsub-2x2', '76 + 28', '104', '76 + 30 = 106, minus 2 = 104', '70 + 20 (90) + 14 = 104.', ['94', '106']),
+    m('as2-68m24', 'math-addsub-2x2', '68 − 24', '44', '60 − 20 = 40, 8 − 4 = 4 → 44', 'Subtract tens, then ones.', ['42', '46']),
+    m('as2-72m29', 'math-addsub-2x2', '72 − 29', '43', '72 − 30 = 42, plus 1 = 43', '−29 shortcut: −30, +1!', ['41', '53']),
+    m('as2-81m36', 'math-addsub-2x2', '81 − 36', '45', '81 − 30 = 51, minus 6 = 45', '51 − 1 = 50, − 5 = 45.', ['47', '55']),
+    m('as2-64m27', 'math-addsub-2x2', '64 − 27', '37', '64 − 20 = 44, minus 7 = 37', '44 − 4 = 40, − 3 = 37.', ['35', '47']),
+    m('as2-93m48', 'math-addsub-2x2', '93 − 48', '45', '93 − 50 = 43, plus 2 = 45', '−48 shortcut: −50, +2!', ['43', '55']),
+    m('as2-75m38', 'math-addsub-2x2', '75 − 38', '37', '75 − 40 = 35, plus 2 = 37', '−38 = −40 + 2.', ['35', '47']),
+    m('as2-84m29', 'math-addsub-2x2', '84 − 29', '55', '84 − 30 = 54, plus 1 = 55', '−29 = −30 + 1.', ['53', '65']),
+    m('as2-62m35', 'math-addsub-2x2', '62 − 35', '27', '62 − 30 = 32, minus 5 = 27', '32 − 2 = 30, − 3 = 27.', ['25', '37']),
+    m('as2-91m54', 'math-addsub-2x2', '91 − 54', '37', '91 − 50 = 41, minus 4 = 37', '41 − 1 = 40, − 3 = 37.', ['35', '47']),
+    m('as2-53m26', 'math-addsub-2x2', '53 − 26', '27', '53 − 20 = 33, minus 6 = 27', '33 − 3 = 30, − 3 = 27.', ['25', '37']),
+    m('as2-86m49', 'math-addsub-2x2', '86 − 49', '37', '86 − 50 = 36, plus 1 = 37', '−49 = −50 + 1.', ['35', '47']),
+    m('as2-100m37', 'math-addsub-2x2', '100 − 37', '63', '37 + 3 = 40, + 60 = 100 → 63', 'Tens digits add to 9, ones digits add to 10.', ['67', '73']),
 
-    // 5. Negatives & PEMDAS (18)
-    m('mn-subneg', 'math-negatives', '5 − (−3)', '8', 'Subtracting a negative = adding: 5 + 3 = 8.', 'Two minus signs together become +.', ['2', '−8']),
-    m('mn-negsub', 'math-negatives', '−7 − 4', '−11', 'Start at −7 and go 4 deeper left → −11.', 'Same signs? Add magnitudes, keep the sign.', ['−3', '11']),
-    m('mn-negadd', 'math-negatives', '−9 + 4', '−5', 'Opposite signs: 9 − 4 = 5, keep larger sign (−).', 'Owe $9, pay $4 → still owe $5.', ['−13', '5']),
-    m('mn-mulneg', 'math-negatives', '(−4) × (−6)', '24', 'Negative × Negative = Positive (+24).', 'Same signs multiply/divide to POSITIVE.', ['−24', '−10']),
-    m('mn-divneg', 'math-negatives', '−36 ÷ 4', '−9', 'Negative ÷ Positive = Negative (−9).', 'Different signs multiply/divide to NEGATIVE.', ['9', '−8']),
-    m('mn-pem1', 'math-negatives', '3 + 4 × 5', '23', 'Multiply FIRST: 4 × 5 = 20, then 3 + 20 = 23.', 'PEMDAS: Multiply before Add!', ['35', '27']),
-    m('mn-pem2', 'math-negatives', '24 ÷ 4 × 2', '12', '÷ and × go LEFT to RIGHT: 24 ÷ 4 = 6, then 6 × 2 = 12.', 'Multiplication does NOT beat division — go left to right!', ['3', '6']),
-    m('mn-pem3', 'math-negatives', '10 − 3 + 2', '9', '− and + go LEFT to RIGHT: 10 − 3 = 7, then 7 + 2 = 9.', 'Do NOT add 3 + 2 first!', ['5', '11']),
-    m('mn-exp1', 'math-negatives', '(−3)²', '9', '(−3) × (−3) = +9 (parentheses include the minus).', 'Square of any real number in () is positive.', ['−9', '−6']),
-    m('mn-exp2', 'math-negatives', '−3²', '−9', 'Exponent applies to 3 first (3² = 9), then apply minus → −9.', 'No parentheses around −3 means −(3²) = −9!', ['9', '−6']),
-    m('mn-dist1', 'math-negatives', '−(x − 4)', '−x + 4', 'Distribute −1 to BOTH terms: −x + 4.', 'Watch the second sign: −(−4) = +4!', ['−x − 4', 'x − 4']),
-    m('mn-dist2', 'math-negatives', '−2(3x − 5)', '−6x + 10', '−2(3x) = −6x and −2(−5) = +10.', 'Multiply the negative by EVERY term inside.', ['−6x − 10', '−6x − 5']),
-    m('mn-like', 'math-negatives', '5x − 2 − 8x + 6', '−3x + 4', '5x − 8x = −3x; −2 + 6 = +4.', 'Group x-terms together and constants together.', ['3x + 4', '−3x − 8']),
-    m('mn-zero', 'math-negatives', '0 ÷ 7 vs 7 ÷ 0', '0 vs Undefined', '0 divided by anything is 0; dividing BY 0 is undefined.', 'You cannot split 7 into 0 groups.', ['7 vs 0', 'Both 0']),
-    m('mn-abs', 'math-negatives', '|−7| + |3|', '10', 'Absolute value turns negatives positive: 7 + 3 = 10.', 'Distance from zero is always ≥ 0.', ['4', '−4']),
-    m('mn-pem4', 'math-negatives', '2(3 + 4)²', '98', 'Parentheses: 7; Exponent: 7² = 49; Multiply: 2 × 49 = 98.', 'P → E → M/D → A/S.', ['196', '28']),
-    m('mn-avg', 'math-negatives', 'Mean of 8, 12, 16', '12', '(8 + 12 + 16) ÷ 3 = 36 ÷ 3 = 12.', 'Evenly spaced numbers: the middle number IS the mean!', ['11', '13']),
-    m('mn-pow', 'math-negatives', '2⁵', '32', '2 × 2 × 2 × 2 × 2 = 32.', '2, 4, 8, 16, 32.', ['10', '16'])
+    // 5. Inequalities & Equations (20)
+    m('iq-x5lt12', 'math-inequalities', 'x + 5 < 12', 'x < 7', 'Subtract 5 from both sides: x < 12 − 5 → x < 7', 'Check x = 6: 6 + 5 = 11 < 12 ✓', ['x > 7', 'x < 17']),
+    m('iq-x4ge9', 'math-inequalities', 'x − 4 ≥ 9', 'x ≥ 13', 'Add 4 to both sides: x ≥ 9 + 4 → x ≥ 13', 'Open circle for < or >; closed circle for ≤ or ≥.', ['x ≥ 5', 'x ≤ 13']),
+    m('iq-3xgt18', 'math-inequalities', '3x > 18', 'x > 6', 'Divide both sides by +3: x > 6', 'Positive divisor keeps the inequality sign the same.', ['x < 6', 'x > 15']),
+    m('iq-neg2xgt10', 'math-inequalities', '−2x > 10', 'x < −5', 'Divide by −2 and FLIP > to <: x < −5', 'Golden rule: multiplying or dividing by a negative FLIPS the sign!', ['x > −5', 'x < 5']),
+    m('iq-neg3xle12', 'math-inequalities', '−3x ≤ 12', 'x ≥ −4', 'Divide by −3 and FLIP ≤ to ≥: x ≥ −4', 'Negative divisor always flips the sign.', ['x ≤ −4', 'x ≥ 4']),
+    m('iq-negxgt7', 'math-inequalities', '−x > 7', 'x < −7', 'Multiply/divide by −1 and FLIP > to <: x < −7', 'Test x = −8: −(−8) = 8 > 7 ✓', ['x > −7', 'x < 7']),
+    m('iq-2xp3lt11', 'math-inequalities', '2x + 3 < 11', 'x < 4', '2x < 8 → divide by 2 → x < 4', 'Undo +3 first, then undo ×2.', ['x < 7', 'x > 4']),
+    m('iq-4xm5ge15', 'math-inequalities', '4x − 5 ≥ 15', 'x ≥ 5', '4x ≥ 20 → divide by 4 → x ≥ 5', 'Add 5 first (20), then divide by 4.', ['x ≥ 2.5', 'x ≤ 5']),
+    m('iq-5m2xlt1', 'math-inequalities', '5 − 2x < 1', 'x > 2', '−2x < −4 → divide by −2 & FLIP → x > 2', 'Test x = 3: 5 − 6 = −1 < 1 ✓', ['x < 2', 'x > −2']),
+    m('iq-xdivneg3gt2', 'math-inequalities', 'x ÷ (−3) > 2', 'x < −6', 'Multiply by −3 and FLIP > to <: x < −6', 'Multiplying by negative −3 flips the sign.', ['x > −6', 'x < 6']),
+    m('iq-circle-open', 'math-inequalities', 'x > 3 on number line', 'Open circle at 3, arrow right', 'Strict > or < uses an OPEN circle (3 is not included).', 'Open circle = not equal; shaded right = greater than.', ['Closed circle at 3, arrow right', 'Open circle at 3, arrow left']),
+    m('iq-circle-closed', 'math-inequalities', 'x ≤ −2 on number line', 'Closed circle at −2, arrow left', '≤ or ≥ includes the endpoint → CLOSED dot at −2, left.', 'Less than or equal points left.', ['Open circle at −2, arrow left', 'Closed circle at −2, arrow right']),
+    m('iq-3x2p1gt15', 'math-inequalities', '3(x + 1) > 15', 'x > 4', 'Divide by 3: x + 1 > 5 → x > 4', 'Or distribute: 3x + 3 > 15 → 3x > 12 → x > 4.', ['x > 5', 'x < 4']),
+    m('iq-neg2xm3ge8', 'math-inequalities', '−2(x − 3) ≥ 8', 'x ≤ −1', 'Divide by −2 & FLIP: x − 3 ≤ −4 → x ≤ −1', 'Dividing by −2 flips ≥ to ≤.', ['x ≥ −1', 'x ≤ 7']),
+    m('iq-atleast', 'math-inequalities', '"At least 12"', 'x ≥ 12', '"At least" means 12 or more → ≥ 12', 'At least = ≥ ; at most = ≤.', ['x > 12', 'x ≤ 12']),
+    m('iq-atmost', 'math-inequalities', '"At most 20"', 'x ≤ 20', '"At most" means 20 or less → ≤ 20', 'You can hit 20, not go over.', ['x < 20', 'x ≥ 20']),
+    m('iq-compound', 'math-inequalities', '−2 < x + 1 ≤ 5', '−3 < x ≤ 4', 'Subtract 1 from ALL three parts: −3 < x ≤ 4', 'Whatever you do to the middle, do to both ends!', ['−1 < x ≤ 6', '−3 ≤ x < 4']),
+    m('iq-eq-3xm7eq14', 'math-inequalities', '3x − 7 = 14', 'x = 7', '3x = 21 → x = 7', 'Check: 3(7) − 7 = 21 − 7 = 14 ✓', ['x = 5', 'x = 9']),
+    m('iq-eq-5x2eq3x10', 'math-inequalities', '5x + 2 = 3x + 10', 'x = 4', 'Subtract 3x: 2x + 2 = 10 → 2x = 8 → x = 4', 'Move x terms to one side, numbers to the other.', ['x = 3', 'x = 6']),
+    m('iq-flip-rule', 'math-inequalities', 'When do you flip < or >?', 'When × or ÷ by a negative number', 'Adding/subtracting negatives NEVER flips the sign—only × or ÷ by a negative!', 'Example: −2x > 6 → x < −3.', ['Whenever you subtract a number', 'Whenever the answer is negative'])
   ];
 
   MATH_CARDS.forEach(function (card) {
     C.CARDS.push(card);
   });
 
-  function pickMathQuiz(card, pool) {
-    const traps = (card.traps && card.traps.length >= 2) ? card.traps.slice(0, 2) : [];
-    const others = [];
-    if (traps.length < 2 && Array.isArray(pool)) {
-      pool.forEach(function (cand) {
-        if (cand && cand.id !== card.id && cand.en !== card.en && traps.indexOf(cand.en) === -1) {
-          others.push(cand.en);
-        }
-      });
-    }
-    const distractors = traps.concat(others).slice(0, 2);
-    const options = [{ label: card.en, correct: true }].concat(distractors.map(function (d) {
-      return { label: d, correct: false };
-    }));
-    for (let i = options.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      const tmp = options[i];
-      options[i] = options[j];
-      options[j] = tmp;
-    }
-    return { type: 'math_quiz', card: card, options: options, answered: null };
-  }
+  C.isMathCard = function (card) {
+    return Boolean(card && card.isMath);
+  };
 
-  C.pickMathQuiz = pickMathQuiz;
+  C.pickMathQuiz = function (card, pool) {
+    if (!card || !card.isMath) return null;
+    const distractors = (card.traps || []).filter(Boolean).slice(0, 2);
+    if (distractors.length < 2 && Array.isArray(pool)) {
+      for (let i = 0; i < pool.length && distractors.length < 2; i++) {
+        const cand = pool[i];
+        if (cand && cand.id !== card.id && cand.en && cand.en !== card.en && distractors.indexOf(cand.en) === -1) {
+          distractors.push(cand.en);
+        }
+      }
+    }
+    const opts = [{ label: card.en, ok: true }].concat(distractors.map(function (d) {
+      return { label: d, ok: false };
+    }));
+    for (let i = opts.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = opts[i];
+      opts[i] = opts[j];
+      opts[j] = tmp;
+    }
+    return { type: 'math_quiz', card: card, prompt: card.ko, options: opts, answered: null };
+  };
 })(window);

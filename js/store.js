@@ -1,29 +1,36 @@
-/* Kaila Ink Planner — Local-First Store, Linear Priorities, Effort & Voice Parser */
+/* Kaila Study Planner — Local-First Store, Editable Classes, Linear Priorities & Voice Parser */
 (function (global) {
   'use strict';
 
   const STORAGE_KEY = 'kaila-planner-v1';
   const SSEUK_KEY = 'sseuk-state-v1';
 
-  const SUBJECTS = ['Math', 'English', 'Science', 'History', 'Korean', 'Other'];
-  const SUBJECT_COLORS = {
-    Math: '#ff9a76',
-    Korean: '#c9a7ff',
-    English: '#8cb8ff',
-    Science: '#7be0b5',
-    History: '#f2cf7e',
-    Other: '#b7b2a8'
-  };
-
-  const PRIORITIES = [
-    { id: 1, key: 'P1', label: 'Urgent', color: '#ff5a3c' },
-    { id: 2, key: 'P2', label: 'High', color: '#ff8c42' },
-    { id: 3, key: 'P3', label: 'Medium', color: '#eab354' },
-    { id: 4, key: 'P4', label: 'Low', color: '#8b8a94' },
-    { id: 0, key: 'P0', label: 'No Priority', color: '#605f68' }
+  const DEFAULT_SUBJECTS = ['Math', 'English', 'Science', 'History', 'Korean', 'Other'];
+  const SUBJECT_PALETTE = [
+    '#d9587a',
+    '#8f63d2',
+    '#4d82d6',
+    '#2d9f76',
+    '#c4892a',
+    '#7c6270',
+    '#c8609e',
+    '#3f969e'
   ];
 
-  const ESTIMATES = ['5m', '15m', '30m', '1h'];
+  const PRIORITIES = [
+    { id: 1, key: 'P1', label: 'Urgent', color: '#e5484d' },
+    { id: 2, key: 'P2', label: 'High', color: '#ea7b30' },
+    { id: 3, key: 'P3', label: 'Medium', color: '#d09423' },
+    { id: 4, key: 'P4', label: 'Low', color: '#846071' },
+    { id: 0, key: 'P0', label: 'No Priority', color: '#a88c99' }
+  ];
+
+  const LEGACY_SEED_IDS = {
+    'seed-math-div': true,
+    'seed-sseuk-daily': true,
+    'seed-math-ineq': true,
+    'seed-eng-read': true
+  };
 
   function pad2(n) {
     return (n < 10 ? '0' : '') + n;
@@ -53,6 +60,75 @@
     return 't-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6);
   }
 
+  function normalizeSubjects(arr) {
+    if (!Array.isArray(arr) || !arr.length) return DEFAULT_SUBJECTS.slice();
+    const out = [];
+    const seen = {};
+    arr.forEach(function (item) {
+      const clean = String(item || '').trim().slice(0, 32);
+      if (clean && !seen[clean.toLowerCase()]) {
+        seen[clean.toLowerCase()] = true;
+        out.push(clean);
+      }
+    });
+    return out.length ? out : DEFAULT_SUBJECTS.slice();
+  }
+
+  function getSubjects(st) {
+    return (st && Array.isArray(st.subjects) && st.subjects.length) ? st.subjects : DEFAULT_SUBJECTS.slice();
+  }
+
+  function getSubjectColor(name, subjects) {
+    const list = Array.isArray(subjects) && subjects.length ? subjects : DEFAULT_SUBJECTS;
+    const idx = list.indexOf(name);
+    if (idx !== -1) return SUBJECT_PALETTE[idx % SUBJECT_PALETTE.length];
+    let hash = 0;
+    const str = String(name || '');
+    for (let i = 0; i < str.length; i++) hash = (hash * 31 + str.charCodeAt(i)) >>> 0;
+    return SUBJECT_PALETTE[hash % SUBJECT_PALETTE.length];
+  }
+
+  function addSubject(st, name) {
+    const clean = String(name || '').trim().slice(0, 32);
+    if (!clean) return false;
+    st.subjects = getSubjects(st);
+    const exists = st.subjects.some(function (s) { return s.toLowerCase() === clean.toLowerCase(); });
+    if (exists) return false;
+    st.subjects.push(clean);
+    saveState(st);
+    return true;
+  }
+
+  function renameSubject(st, oldName, newName) {
+    const clean = String(newName || '').trim().slice(0, 32);
+    if (!clean || oldName === clean) return false;
+    st.subjects = getSubjects(st);
+    const idx = st.subjects.indexOf(oldName);
+    if (idx === -1) return false;
+    const dup = st.subjects.some(function (s, i) { return i !== idx && s.toLowerCase() === clean.toLowerCase(); });
+    if (dup) return false;
+    st.subjects[idx] = clean;
+    st.tasks.forEach(function (t) {
+      if (t.subject === oldName) t.subject = clean;
+    });
+    saveState(st);
+    return true;
+  }
+
+  function deleteSubject(st, name) {
+    st.subjects = getSubjects(st);
+    if (st.subjects.length <= 1) return false;
+    const next = st.subjects.filter(function (s) { return s !== name; });
+    if (next.length === st.subjects.length) return false;
+    st.subjects = next;
+    const fallback = st.subjects[0] || 'General';
+    st.tasks.forEach(function (t) {
+      if (t.subject === name) t.subject = fallback;
+    });
+    saveState(st);
+    return true;
+  }
+
   function normalizePriority(val) {
     if (val === true) return 1;
     if (val === false || val === undefined || val === null || val === '') return 3;
@@ -71,23 +147,16 @@
     return PRIORITIES.find(function (item) { return item.id === n; }) || PRIORITIES[2];
   }
 
-  const LEGACY_SEED_IDS = {
-    'seed-math-div': true,
-    'seed-sseuk-daily': true,
-    'seed-math-ineq': true,
-    'seed-eng-read': true
-  };
-
   function defaultSeedTasks() {
     return [];
   }
 
   function createInitialState() {
     return {
-      version: 1,
-      skin: 'ink',
+      version: 2,
       tourDone: false,
       seedsCleared: true,
+      subjects: DEFAULT_SUBJECTS.slice(),
       tasks: defaultSeedTasks()
     };
   }
@@ -102,23 +171,23 @@
       }
       const parsed = JSON.parse(raw);
       if (!parsed || typeof parsed !== 'object') return createInitialState();
+      const subjects = normalizeSubjects(parsed.subjects);
       if (!Array.isArray(parsed.tasks)) parsed.tasks = [];
-      let needsSave = false;
+      let needsSave = !parsed.seedsCleared;
       if (!parsed.seedsCleared) {
         parsed.tasks = parsed.tasks.filter(function (t) {
           return t && !LEGACY_SEED_IDS[t.id];
         });
-        needsSave = true;
       }
       const normalizedTasks = parsed.tasks.map(function (t) {
+        const subj = String(t.subject || '').trim();
         return {
           id: String(t.id || uid()),
           title: String(t.title || 'Untitled assignment'),
-          subject: SUBJECTS.indexOf(t.subject) !== -1 ? t.subject : 'Other',
+          subject: subj || subjects[0],
           dueDate: /^\d{4}-\d{2}-\d{2}$/.test(String(t.dueDate || '')) ? t.dueDate : todayStr(),
           repeat: (t.repeat === 'daily' || t.repeat === 'weekdays' || t.repeat === 'weekly') ? t.repeat : 'none',
           priority: normalizePriority(t.priority),
-          est: typeof t.est === 'string' ? t.est : '',
           notes: String(t.notes || ''),
           photoDataUrl: String(t.photoDataUrl || ''),
           doneDates: (t.doneDates && typeof t.doneDates === 'object') ? t.doneDates : {},
@@ -126,10 +195,10 @@
         };
       });
       const st = {
-        version: 1,
-        skin: parsed.skin === 'paper' ? 'paper' : 'ink',
+        version: 2,
         tourDone: Boolean(parsed.tourDone),
         seedsCleared: true,
+        subjects: subjects,
         tasks: normalizedTasks
       };
       if (needsSave) saveState(st);
@@ -204,14 +273,15 @@
   }
 
   function addTask(st, data) {
+    const subjects = getSubjects(st);
+    const subj = String((data && data.subject) || '').trim();
     const t = {
       id: uid(),
       title: String((data && data.title) || '').trim() || 'Assignment',
-      subject: SUBJECTS.indexOf(data && data.subject) !== -1 ? data.subject : 'Other',
+      subject: subj || subjects[0],
       dueDate: /^\d{4}-\d{2}-\d{2}$/.test(String((data && data.dueDate) || '')) ? data.dueDate : todayStr(),
       repeat: (data && (data.repeat === 'daily' || data.repeat === 'weekdays' || data.repeat === 'weekly')) ? data.repeat : 'none',
       priority: normalizePriority(data && data.priority),
-      est: String((data && data.est) || '').trim(),
       notes: String((data && data.notes) || '').trim(),
       photoDataUrl: String((data && data.photoDataUrl) || ''),
       doneDates: {},
@@ -226,7 +296,7 @@
     const task = st.tasks.find(function (t) { return t.id === id; });
     if (!task || !patch) return null;
     if (typeof patch.title === 'string' && patch.title.trim()) task.title = patch.title.trim();
-    if (SUBJECTS.indexOf(patch.subject) !== -1) task.subject = patch.subject;
+    if (typeof patch.subject === 'string' && patch.subject.trim()) task.subject = patch.subject.trim();
     if (/^\d{4}-\d{2}-\d{2}$/.test(String(patch.dueDate || ''))) {
       const oldDate = task.dueDate;
       task.dueDate = patch.dueDate;
@@ -239,7 +309,6 @@
       task.repeat = patch.repeat;
     }
     if (patch.priority !== undefined) task.priority = normalizePriority(patch.priority);
-    if (typeof patch.est === 'string') task.est = patch.est.trim();
     if (typeof patch.notes === 'string') task.notes = patch.notes.trim();
     saveState(st);
     return task;
@@ -250,14 +319,28 @@
     saveState(st);
   }
 
-  function guessSubjectFromText(line) {
-    const low = line.toLowerCase();
-    if (/\b(math|algebra|division|fraction|decimal|inequalit|geometry|calc|pemdas|equation|worksheet|ch\.?\s*\d|p\.?\s*\d+)\b/.test(low)) return 'Math';
-    if (/\b(korean|hangul|한국어|한글|sseuk|vocab)\b/.test(low)) return 'Korean';
-    if (/\b(english|essay|reading|novel|poem|grammar|lit|book)\b/.test(low)) return 'English';
-    if (/\b(science|bio|chem|physics|lab|earth)\b/.test(low)) return 'Science';
-    if (/\b(history|social|gov|world|us\s*history|apush)\b/.test(low)) return 'History';
-    return 'Other';
+  function guessSubjectFromText(line, subjects) {
+    const list = Array.isArray(subjects) && subjects.length ? subjects : DEFAULT_SUBJECTS;
+    const low = String(line || '').toLowerCase();
+    for (let i = 0; i < list.length; i++) {
+      if (low.indexOf(list[i].toLowerCase()) !== -1) return list[i];
+    }
+    if (/\b(math|algebra|division|fraction|decimal|inequalit|geometry|calc|pemdas|equation|worksheet|ch\.?\s*\d|p\.?\s*\d+)\b/.test(low)) {
+      return list.indexOf('Math') !== -1 ? 'Math' : list[0];
+    }
+    if (/\b(korean|hangul|한국어|한글|sseuk|vocab)\b/.test(low)) {
+      return list.indexOf('Korean') !== -1 ? 'Korean' : list[0];
+    }
+    if (/\b(english|essay|reading|novel|poem|grammar|lit|book)\b/.test(low)) {
+      return list.indexOf('English') !== -1 ? 'English' : list[0];
+    }
+    if (/\b(science|bio|chem|physics|lab|earth)\b/.test(low)) {
+      return list.indexOf('Science') !== -1 ? 'Science' : list[0];
+    }
+    if (/\b(history|social|gov|world|us\s*history|apush)\b/.test(low)) {
+      return list.indexOf('History') !== -1 ? 'History' : list[0];
+    }
+    return list.indexOf('Other') !== -1 ? 'Other' : list[list.length - 1];
   }
 
   function guessDateFromText(line, defaultDate) {
@@ -292,11 +375,12 @@
     return base;
   }
 
-  function parseSpokenAssignment(transcript, defaultDate) {
+  function parseSpokenAssignment(transcript, defaultDate, subjects) {
     const raw = String(transcript || '').trim();
     const base = defaultDate || todayStr();
+    const list = Array.isArray(subjects) && subjects.length ? subjects : DEFAULT_SUBJECTS;
     if (!raw) {
-      return { title: '', notes: '', subject: 'Other', dueDate: base, priority: 3, repeat: 'none', est: '' };
+      return { title: '', notes: '', subject: list[0], dueDate: base, priority: 3, repeat: 'none' };
     }
 
     const low = raw.toLowerCase();
@@ -305,19 +389,13 @@
     else if (/\b(high priority|high|important|soon)\b/.test(low)) priority = 2;
     else if (/\b(low priority|low|whenever|optional)\b/.test(low)) priority = 4;
 
-    const subject = guessSubjectFromText(raw);
+    const subject = guessSubjectFromText(raw, list);
     const dueDate = guessDateFromText(raw, base);
 
     let repeat = 'none';
     if (/\b(every\s*day|daily)\b/.test(low)) repeat = 'daily';
     else if (/\b(weekdays|every\s*weekday)\b/.test(low)) repeat = 'weekdays';
     else if (/\b(every\s*week|weekly)\b/.test(low)) repeat = 'weekly';
-
-    let est = '';
-    if (/\b(5\s*min|5\s*minutes|5m|quick)\b/.test(low)) est = '5m';
-    else if (/\b(15\s*min|15\s*minutes|15m)\b/.test(low)) est = '15m';
-    else if (/\b(30\s*min|30\s*minutes|30m|half\s*hour)\b/.test(low)) est = '30m';
-    else if (/\b(1\s*hour|60\s*min|1h|an\s*hour)\b/.test(low)) est = '1h';
 
     let titlePart = raw;
     let notesPart = '';
@@ -331,12 +409,10 @@
       }
     }
 
-    // Strip parsed metadata phrases from title cleanly
     let cleanTitle = titlePart
       .replace(/\b(urgent|asap|high priority|low priority|important)\b/gi, '')
       .replace(/\b(due\s+)?(today|tomorrow|tonight|every\s*day|daily|every\s*weekday|weekdays|every\s*week|weekly)\b/gi, '')
       .replace(/\b(on|by|next)\s+(monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b/gi, '')
-      .replace(/\b(5|15|30|60)\s*(min|minutes|m|hour|h)\b/gi, '')
       .replace(/[,;:\s]+$/g, '')
       .replace(/\s{2,}/g, ' ')
       .trim();
@@ -350,12 +426,11 @@
       subject: subject,
       dueDate: dueDate,
       priority: priority,
-      repeat: repeat,
-      est: est
+      repeat: repeat
     };
   }
 
-  function parseAssignmentsFromText(rawText, defaultDate) {
+  function parseAssignmentsFromText(rawText, defaultDate, subjects) {
     const lines = String(rawText || '')
       .split(/\r?\n/)
       .map(function (l) { return l.replace(/^[\s\-*•\[\]xX0-9.)]+/, '').trim(); })
@@ -364,7 +439,7 @@
       return {
         keep: true,
         title: line.slice(0, 120),
-        subject: guessSubjectFromText(line),
+        subject: guessSubjectFromText(line, subjects),
         dueDate: guessDateFromText(line, defaultDate)
       };
     });
@@ -387,41 +462,14 @@
     }
   }
 
-  function exportAllBackup(st) {
-    let sseukRaw = null;
-    try {
-      const r = global.localStorage.getItem(SSEUK_KEY);
-      if (r) sseukRaw = JSON.parse(r);
-    } catch (_) {}
-    return JSON.stringify({
-      app: 'Kaila-To-Do-List',
-      exportedAt: new Date().toISOString(),
-      planner: st,
-      sseuk: sseukRaw
-    }, null, 2);
-  }
-
-  function importAllBackup(jsonStr) {
-    const parsed = JSON.parse(String(jsonStr || ''));
-    if (!parsed || typeof parsed !== 'object') throw new Error('Invalid backup JSON');
-    const planner = parsed.planner || parsed;
-    if (!planner || !Array.isArray(planner.tasks)) {
-      throw new Error('Backup does not contain planner tasks');
-    }
-    saveState(planner);
-    if (parsed.sseuk && typeof parsed.sseuk === 'object') {
-      try {
-        global.localStorage.setItem(SSEUK_KEY, JSON.stringify(parsed.sseuk));
-      } catch (_) {}
-    }
-    return loadState();
-  }
-
   global.KailaStore = {
-    SUBJECTS: SUBJECTS,
-    SUBJECT_COLORS: SUBJECT_COLORS,
+    DEFAULT_SUBJECTS: DEFAULT_SUBJECTS,
     PRIORITIES: PRIORITIES,
-    ESTIMATES: ESTIMATES,
+    getSubjects: getSubjects,
+    getSubjectColor: getSubjectColor,
+    addSubject: addSubject,
+    renameSubject: renameSubject,
+    deleteSubject: deleteSubject,
     normalizePriority: normalizePriority,
     getPriorityMeta: getPriorityMeta,
     cyclePriority: cyclePriority,
@@ -440,8 +488,6 @@
     deleteTask: deleteTask,
     parseSpokenAssignment: parseSpokenAssignment,
     parseAssignmentsFromText: parseAssignmentsFromText,
-    readSseukToday: readSseukToday,
-    exportAllBackup: exportAllBackup,
-    importAllBackup: importAllBackup
+    readSseukToday: readSseukToday
   };
 })(window);

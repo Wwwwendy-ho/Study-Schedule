@@ -20,8 +20,8 @@
               '<span>Learn vowels, consonants &amp; first syllable blocks</span>' +
             '</button>' +
             '<button type="button" class="ob-choice" id="ob-math-btn">' +
-              '<strong>Math · Mental Math &amp; Division</strong>' +
-              '<span>Decimal long division, inequalities, fractions &amp; speed drills</span>' +
+              '<strong>Math · Multiplication, Add &amp; Sub</strong>' +
+              '<span>1×1 &amp; 2×1 multiplication, 2-digit add/sub &amp; inequalities</span>' +
             '</button>' +
             '<button type="button" class="ob-choice" id="ob-basics-btn">' +
               '<strong>Korean · I know the basics</strong>' +
@@ -36,7 +36,7 @@
       });
 
       container.querySelector('#ob-math-btn').addEventListener('click', function () {
-        onComplete({ tier: 'math', stageId: 'math-mental', fromQuiz: false });
+        onComplete({ tier: 'math', stageId: 'math-mult-1x1', fromQuiz: false });
       });
 
       container.querySelector('#ob-basics-btn').addEventListener('click', function () {

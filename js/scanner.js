@@ -77,9 +77,10 @@
     let draftRows = [];
 
     function renderModal() {
+      const subjects = Store.getSubjects(Store.loadState());
       const rowsHtml = draftRows.map(function (row, idx) {
-        const subjOpts = Store.SUBJECTS.map(function (s) {
-          return '<option value="' + s + '"' + (row.subject === s ? ' selected' : '') + '>' + s + '</option>';
+        const subjOpts = subjects.map(function (s) {
+          return '<option value="' + escapeHtml(s) + '"' + (row.subject === s ? ' selected' : '') + '>' + escapeHtml(s) + '</option>';
         }).join('');
         return (
           '<div class="scan-draft-row" data-idx="' + idx + '">' +
@@ -168,7 +169,7 @@
           });
         }).then(function (res) {
           const text = (res && res.data && res.data.text) || '';
-          const parsed = Store.parseAssignmentsFromText(text, defaultDate);
+          const parsed = Store.parseAssignmentsFromText(text, defaultDate, Store.getSubjects(Store.loadState()));
           if (parsed.length) {
             draftRows = parsed;
             renderModal();
