@@ -18,7 +18,6 @@
     calGrid: document.getElementById('cal-grid'),
     calPrevBtn: document.getElementById('cal-prev-btn'),
     calNextBtn: document.getElementById('cal-next-btn'),
-    todaySummary: document.getElementById('today-summary'),
     statSseuk: document.getElementById('stat-sseuk'),
     mobStatSseuk: document.getElementById('mob-stat-sseuk'),
     quickAddForm: document.getElementById('quick-add-form'),
@@ -133,14 +132,6 @@
   }
 
   function renderSummary() {
-    const td = Store.todayStr();
-    const todayTasks = state.tasks.filter(function (t) { return Store.isTaskScheduledOn(t, td); });
-    const leftToday = todayTasks.filter(function (t) { return !Store.isTaskDoneOn(t, td); }).length;
-    if (els.todaySummary) {
-      if (!todayTasks.length) els.todaySummary.textContent = 'All clear today';
-      else if (leftToday === 0) els.todaySummary.textContent = 'All done for today';
-      else els.todaySummary.textContent = leftToday + ' left today';
-    }
     syncSseukStats();
   }
 
