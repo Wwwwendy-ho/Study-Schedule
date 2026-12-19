@@ -1,4 +1,4 @@
-/* Kaila Study Planner — Pink Stationery UI, Editable Classes, Priority List, Calendar & Sseuk Sync */
+/* Kaila's Schedule — Deep-Crafted Pink Stationery UI, Big Calendar with Event Text, Editable Classes & Sseuk Sync */
 (function () {
   'use strict';
 
@@ -6,8 +6,7 @@
   const Scanner = window.KailaScanner;
 
   let state = Store.loadState();
-  let selectedDate = Store.todayStr();
-  let viewDate = Store.parseDate(selectedDate);
+  let viewDate = Store.parseDate(Store.todayStr());
   let activeFilter = 'today';
   let doneCollapsed = true;
   let toastTimer = null;
@@ -19,17 +18,14 @@
     calGrid: document.getElementById('cal-grid'),
     calPrevBtn: document.getElementById('cal-prev-btn'),
     calNextBtn: document.getElementById('cal-next-btn'),
-    agendaDateLabel: document.getElementById('agenda-date-label'),
-    agendaList: document.getElementById('agenda-list'),
-    agendaAddBtn: document.getElementById('agenda-add-btn'),
     todaySummary: document.getElementById('today-summary'),
     statSseuk: document.getElementById('stat-sseuk'),
-    sseukMiniPill: document.getElementById('sseuk-mini-pill'),
+    mobStatSseuk: document.getElementById('mob-stat-sseuk'),
     quickAddForm: document.getElementById('quick-add-form'),
     qaTitle: document.getElementById('qa-title'),
-    qaNotesRow: document.getElementById('qa-notes-row'),
+    qaMoreToggle: document.getElementById('qa-more-toggle'),
+    qaMoreRow: document.getElementById('qa-more-row'),
     qaNotes: document.getElementById('qa-notes'),
-    qaNotesToggle: document.getElementById('qa-notes-toggle'),
     qaPrioritySel: document.getElementById('qa-priority-sel'),
     qaSubject: document.getElementById('qa-subject'),
     editClassesBtn: document.getElementById('edit-classes-btn'),
@@ -131,9 +127,9 @@
 
   function syncSseukStats() {
     const info = Store.readSseukToday();
-    if (els.statSseuk) {
-      els.statSseuk.textContent = info.count + '/' + info.goal;
-    }
+    const txt = info.count + '/' + info.goal;
+    if (els.statSseuk) els.statSseuk.textContent = txt;
+    if (els.mobStatSseuk) els.mobStatSseuk.textContent = txt;
   }
 
   function renderSummary() {
@@ -141,7 +137,7 @@
     const todayTasks = state.tasks.filter(function (t) { return Store.isTaskScheduledOn(t, td); });
     const leftToday = todayTasks.filter(function (t) { return !Store.isTaskDoneOn(t, td); }).length;
     if (els.todaySummary) {
-      if (!todayTasks.length) els.todaySummary.textContent = 'Nothing due today';
+      if (!todayTasks.length) els.todaySummary.textContent = 'All clear today';
       else if (leftToday === 0) els.todaySummary.textContent = 'All done for today';
       else els.todaySummary.textContent = leftToday + ' left today';
     }
@@ -159,6 +155,7 @@
     const gridStart = new Date(yr, mo, 1 - startOffset);
     const td = Store.todayStr();
     const subjects = Store.getSubjects(state);
+    const maxShown = window.innerWidth < 900 ? 2 : 3;
 
     const cells = [];
     for (let i = 0; i < 42; i++) {
@@ -166,63 +163,33 @@
       const dStr = Store.formatDate(d);
       const isOut = d.getMonth() !== mo;
       const isToday = dStr === td;
-      const isSelected = dStr === selectedDate && !isToday;
       const dayTasks = Store.sortTasksByPriority(
         state.tasks.filter(function (t) { return Store.isTaskScheduledOn(t, dStr); })
       );
-      const dotsHtml = dayTasks.slice(0, 4).map(function (t) {
+      const shown = dayTasks.slice(0, maxShown);
+      const extra = dayTasks.length - shown.length;
+      const eventsHtml = shown.map(function (t) {
         const isDone = Store.isTaskDoneOn(t, dStr);
         const col = Store.getSubjectColor(t.subject, subjects);
-        return '<span class="cal-dot ' + (isDone ? 'done' : '') + '" style="background:' + col + '"></span>';
-      }).join('');
+        return '<span class="cal-ev' + (isDone ? ' done' : '') + '" style="border-left-color:' + col + '" title="' + escapeHtml(t.title) + '">' + escapeHtml(t.title) + '</span>';
+      }).join('') + (extra > 0 ? '<span class="cal-more">+' + extra + ' more</span>' : '');
+
       cells.push(
         '<button type="button" class="cal-day' +
           (isOut ? ' is-out' : '') +
           (isToday ? ' is-today' : '') +
-          (isSelected ? ' is-selected' : '') +
-        '" data-cal-date="' + dStr + '">' +
+        '" data-cal-date="' + dStr + '" aria-label="' + dStr + '">' +
           '<span class="cal-num">' + d.getDate() + '</span>' +
-          '<span class="cal-dots">' + dotsHtml + '</span>' +
+          '<div class="cal-events">' + eventsHtml + '</div>' +
         '</button>'
       );
     }
     els.calGrid.innerHTML = cells.join('');
     els.calGrid.querySelectorAll('[data-cal-date]').forEach(function (btn) {
       btn.addEventListener('click', function () {
-        selectedDate = btn.getAttribute('data-cal-date');
-        els.qaDate.value = selectedDate;
-        renderCalendar();
+        openDayModal(btn.getAttribute('data-cal-date'));
       });
     });
-  }
-
-  function renderAgenda() {
-    const td = Store.todayStr();
-    const subjects = Store.getSubjects(state);
-    els.agendaDateLabel.textContent = 'Do today';
-    const dayTasks = Store.sortTasksByPriority(
-      state.tasks.filter(function (t) { return Store.isTaskScheduledOn(t, td); })
-    );
-    if (!dayTasks.length) {
-      els.agendaList.innerHTML = '<div class="empty-state">Nothing due today yet.</div>';
-      return;
-    }
-    els.agendaList.innerHTML = dayTasks.map(function (t) {
-      const done = Store.isTaskDoneOn(t, td);
-      const col = Store.getSubjectColor(t.subject, subjects);
-      return (
-        '<div class="agenda-item ' + (done ? 'is-done' : '') + '">' +
-          '<button type="button" class="check-box ' + (done ? 'checked' : '') + '" data-toggle-id="' + escapeHtml(t.id) + '" data-toggle-date="' + td + '" aria-label="Toggle done">' +
-            (done ? '✓' : '') +
-          '</button>' +
-          '<div class="agenda-main">' +
-            '<span class="task-title">' + escapeHtml(t.title) + '</span>' +
-            '<span class="badge-subj" style="color:' + col + '">' + escapeHtml(t.subject) + '</span>' +
-          '</div>' +
-        '</div>'
-      );
-    }).join('');
-    wireTaskButtons(els.agendaList);
   }
 
   function getFilteredChecklist() {
@@ -348,7 +315,7 @@
     }
   }
 
-  function wireTaskButtons(root) {
+  function wireTaskButtons(root, onAfterChange) {
     root.querySelectorAll('[data-toggle-id]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         const id = btn.getAttribute('data-toggle-id');
@@ -358,6 +325,7 @@
         Store.toggleTaskDoneOn(state, id, dt);
         if (!wasDone) showToast('Checked off!');
         renderAll();
+        if (onAfterChange) onAfterChange();
       });
     });
     root.querySelectorAll('[data-cycle-prio]').forEach(function (btn) {
@@ -366,6 +334,7 @@
         const meta = Store.getPriorityMeta(nextP);
         renderAll();
         showToast('Priority: ' + meta.label);
+        if (onAfterChange) onAfterChange();
       });
     });
     root.querySelectorAll('[data-del-id]').forEach(function (btn) {
@@ -373,6 +342,7 @@
         Store.deleteTask(state, btn.getAttribute('data-del-id'));
         renderAll();
         showToast('Assignment removed');
+        if (onAfterChange) onAfterChange();
       });
     });
     root.querySelectorAll('[data-edit-id]').forEach(function (btn) {
@@ -391,6 +361,79 @@
   function closeModal() {
     els.modalRoot.classList.add('hidden');
     els.modalRoot.innerHTML = '';
+  }
+
+  /* ── Day Modal (View & Add Directly on Any Calendar Date) ── */
+  function openDayModal(dateStr) {
+    function drawDay() {
+      const subjects = Store.getSubjects(state);
+      const dayTasks = Store.sortTasksByPriority(
+        state.tasks.filter(function (t) { return Store.isTaskScheduledOn(t, dateStr); })
+      );
+      const rowsHtml = dayTasks.length
+        ? dayTasks.map(function (t) {
+            const done = Store.isTaskDoneOn(t, dateStr);
+            const col = Store.getSubjectColor(t.subject, subjects);
+            return (
+              '<div class="day-modal-row ' + (done ? 'is-done' : '') + '">' +
+                '<button type="button" class="prio-btn" data-cycle-prio="' + escapeHtml(t.id) + '" title="Change priority">' +
+                  renderPriorityIcon(t.priority) +
+                '</button>' +
+                '<button type="button" class="check-box ' + (done ? 'checked' : '') + '" data-toggle-id="' + escapeHtml(t.id) + '" data-toggle-date="' + dateStr + '" aria-label="Toggle done">' +
+                  (done ? '✓' : '') +
+                '</button>' +
+                '<span class="task-title">' + escapeHtml(t.title) + '</span>' +
+                '<span class="badge-subj" style="color:' + col + '">' + escapeHtml(t.subject) + '</span>' +
+                '<button type="button" class="mini-btn" data-edit-id="' + escapeHtml(t.id) + '" title="Edit">✎</button>' +
+                '<button type="button" class="mini-btn danger" data-del-id="' + escapeHtml(t.id) + '" title="Delete">✕</button>' +
+              '</div>'
+            );
+          }).join('')
+        : '<div class="empty-state" style="padding:16px">Nothing due on this date yet.</div>';
+
+      const subjOpts = subjects.map(function (s) {
+        return '<option value="' + escapeHtml(s) + '">' + escapeHtml(s) + '</option>';
+      }).join('');
+
+      els.modalRoot.innerHTML =
+        '<div class="modal-card" role="dialog" aria-modal="true" aria-label="' + escapeHtml(dateStr) + '">' +
+          '<div class="modal-head">' +
+            '<h3 class="modal-title">' + escapeHtml(formatFriendlyDate(dateStr)) + ' · ' + escapeHtml(dateStr) + '</h3>' +
+            '<button type="button" class="chip-btn" id="day-close">Done</button>' +
+          '</div>' +
+          '<div class="day-modal-list">' + rowsHtml + '</div>' +
+          '<form id="day-add-form" class="day-add-form" autocomplete="off">' +
+            '<input type="text" id="day-add-input" class="ink-input" placeholder="Add to ' + escapeHtml(formatFriendlyDate(dateStr)) + '…" required />' +
+            '<select id="day-add-subj" class="ink-select">' + subjOpts + '</select>' +
+            '<button type="submit" id="day-add-btn" class="btn-accent">Add</button>' +
+          '</form>' +
+        '</div>';
+      els.modalRoot.classList.remove('hidden');
+
+      els.modalRoot.querySelector('#day-close').addEventListener('click', closeModal);
+      wireTaskButtons(els.modalRoot, drawDay);
+
+      const form = els.modalRoot.querySelector('#day-add-form');
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        const inp = els.modalRoot.querySelector('#day-add-input');
+        const title = inp.value.trim();
+        if (!title) return;
+        Store.addTask(state, {
+          title: title,
+          subject: els.modalRoot.querySelector('#day-add-subj').value,
+          dueDate: dateStr,
+          priority: 3
+        });
+        renderAll();
+        drawDay();
+        showToast('Added');
+      });
+
+      els.modalRoot.onclick = function (e) { if (e.target === els.modalRoot) closeModal(); };
+    }
+
+    drawDay();
   }
 
   function openPhotoLightbox(title, src) {
@@ -517,10 +560,10 @@
           '<button type="button" class="chip-btn" id="ed-close">Close</button>' +
         '</div>' +
         '<input type="text" id="ed-title" class="ink-input" value="' + escapeHtml(task.title) + '" />' +
-        '<div class="quick-row-meta">' +
+        '<div class="quick-row-meta" style="grid-template-columns:1fr 1fr">' +
           '<select id="ed-prio" class="ink-select">' + prioOpts + '</select>' +
           '<select id="ed-subj" class="ink-select">' + subjOpts + '</select>' +
-          '<input type="date" id="ed-date" class="ink-input" value="' + escapeHtml(task.dueDate) + '" />' +
+          '<input type="date" id="ed-date" class="ink-input" style="width:100%" value="' + escapeHtml(task.dueDate) + '" />' +
           '<select id="ed-rep" class="ink-select">' + repOpts + '</select>' +
         '</div>' +
         '<textarea id="ed-notes" class="ink-textarea" rows="3" placeholder="Steps, pages, or notes…">' + escapeHtml(task.notes) + '</textarea>' +
@@ -555,19 +598,19 @@
     const steps = [
       {
         title: '1. Add Assignments & Edit Classes',
-        body: 'Type your assignment, pick a priority (Urgent to Low), and tap Edit next to the class dropdown anytime to customize your classes.',
+        body: 'Type your assignment, pick a priority (Urgent to Low), and tap ✎ next to your class anytime to customize your classes.',
         getTarget: function () { return els.quickAddForm; },
         before: function () { setView('planner'); }
       },
       {
         title: '2. Scan Assignment Photos',
-        body: 'Tap the camera button to snap or upload a worksheet or board photo. It attaches the photo and pulls out tasks for you.',
+        body: 'Tap the camera button to snap or upload a worksheet or board photo. It attaches the photo and extracts tasks for you.',
         getTarget: function () { return els.openScanBtn; },
         before: function () { setView('planner'); }
       },
       {
-        title: '3. Calendar & Do Today',
-        body: 'Today is circled in pink on your calendar, and everything due today sits right underneath in your Do today list.',
+        title: '3. Big Calendar with Due Dates',
+        body: 'Today is circled in pink, and every date shows your assignments right underneath it. Tap any day to view or add homework!',
         getTarget: function () {
           return isMobile ? document.querySelector('.mob-tab[data-view="calendar"]') : document.querySelector('.cal-card');
         },
@@ -577,7 +620,7 @@
         title: '4. Sseuk Korean + Math',
         body: 'Tap Sseuk for quick Korean and Math flashcards (1-digit & 2-digit multiplication, addition/subtraction, and inequalities).',
         getTarget: function () {
-          return isMobile ? document.querySelector('.mob-tab[data-view="sseuk"]') : els.sseukMiniPill;
+          return isMobile ? document.querySelector('.mob-tab[data-view="sseuk"]') : document.querySelector('.nav-tab[data-view="sseuk"]');
         },
         before: function () { setView('planner'); }
       }
@@ -671,23 +714,18 @@
   function renderAll() {
     renderSummary();
     renderCalendar();
-    renderAgenda();
     renderChecklist();
   }
 
   function init() {
     renderSubjectSelect(els.qaSubject);
-    els.qaDate.value = selectedDate;
+    els.qaDate.value = Store.todayStr();
 
     document.querySelectorAll('.nav-tab, .mob-tab').forEach(function (btn) {
       btn.addEventListener('click', function () {
         setView(btn.getAttribute('data-view'));
       });
     });
-
-    if (els.sseukMiniPill) {
-      els.sseukMiniPill.addEventListener('click', function () { setView('sseuk'); });
-    }
 
     els.calPrevBtn.addEventListener('click', function () {
       viewDate = new Date(viewDate.getFullYear(), viewDate.getMonth() - 1, 1);
@@ -697,21 +735,16 @@
       viewDate = new Date(viewDate.getFullYear(), viewDate.getMonth() + 1, 1);
       renderCalendar();
     });
-    els.agendaAddBtn.addEventListener('click', function () {
-      setView('planner');
-      els.qaDate.value = Store.todayStr();
-      els.qaTitle.focus();
-    });
 
     if (els.editClassesBtn) {
       els.editClassesBtn.addEventListener('click', openClassesModal);
     }
 
-    if (els.qaNotesToggle) {
-      els.qaNotesToggle.addEventListener('click', function () {
-        const isHidden = els.qaNotesRow.classList.toggle('hidden');
-        els.qaNotesToggle.setAttribute('aria-expanded', isHidden ? 'false' : 'true');
-        if (!isHidden) els.qaNotes.focus();
+    if (els.qaMoreToggle && els.qaMoreRow) {
+      els.qaMoreToggle.addEventListener('click', function () {
+        const isHidden = els.qaMoreRow.classList.toggle('hidden');
+        els.qaMoreToggle.setAttribute('aria-expanded', isHidden ? 'false' : 'true');
+        els.qaMoreToggle.textContent = isHidden ? 'More ▾' : 'Less ▴';
       });
     }
 
@@ -729,8 +762,12 @@
       });
       els.qaTitle.value = '';
       if (els.qaNotes) els.qaNotes.value = '';
-      if (els.qaNotesRow) els.qaNotesRow.classList.add('hidden');
-      if (els.qaNotesToggle) els.qaNotesToggle.setAttribute('aria-expanded', 'false');
+      if (els.qaMoreRow) els.qaMoreRow.classList.add('hidden');
+      if (els.qaMoreToggle) {
+        els.qaMoreToggle.setAttribute('aria-expanded', 'false');
+        els.qaMoreToggle.textContent = 'More ▾';
+      }
+      els.qaRepeat.value = 'none';
       els.qaPrioritySel.value = '3';
       renderAll();
       showToast('Added');
@@ -748,7 +785,7 @@
 
     els.openScanBtn.addEventListener('click', function () {
       Scanner.openScannerModal({
-        defaultDate: selectedDate,
+        defaultDate: els.qaDate.value || Store.todayStr(),
         onImport: function (chosen) {
           chosen.forEach(function (item) { Store.addTask(state, item); });
           renderAll();
@@ -759,6 +796,10 @@
 
     window.addEventListener('storage', function (e) {
       if (e.key === 'sseuk-state-v1') syncSseukStats();
+    });
+
+    window.addEventListener('resize', function () {
+      renderCalendar();
     });
 
     setView('planner');
