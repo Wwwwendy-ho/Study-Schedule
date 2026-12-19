@@ -71,64 +71,15 @@
     return PRIORITIES.find(function (item) { return item.id === n; }) || PRIORITIES[2];
   }
 
+  const LEGACY_SEED_IDS = {
+    'seed-math-div': true,
+    'seed-sseuk-daily': true,
+    'seed-math-ineq': true,
+    'seed-eng-read': true
+  };
+
   function defaultSeedTasks() {
-    const td = todayStr();
-    const tmr = addDays(td, 1);
-    const fri = addDays(td, 2);
-    return [
-      {
-        id: 'seed-math-div',
-        title: 'Decimal Long Division Practice (5 problems)',
-        subject: 'Math',
-        dueDate: td,
-        repeat: 'none',
-        priority: 1,
-        est: '15m',
-        notes: 'Move divisor & dividend decimal right, then divide step by step.',
-        photoDataUrl: '',
-        doneDates: {},
-        createdAt: Date.now() - 4000
-      },
-      {
-        id: 'seed-sseuk-daily',
-        title: 'Sseuk Daily Sprint (Korean + Math)',
-        subject: 'Korean',
-        dueDate: td,
-        repeat: 'daily',
-        priority: 2,
-        est: '10m',
-        notes: '20 quick cards in Sseuk.',
-        photoDataUrl: '',
-        doneDates: {},
-        createdAt: Date.now() - 3000
-      },
-      {
-        id: 'seed-math-ineq',
-        title: 'Inequalities & Mental Math Review',
-        subject: 'Math',
-        dueDate: tmr,
-        repeat: 'none',
-        priority: 3,
-        est: '20m',
-        notes: 'Flip sign when multiplying or dividing by a negative.',
-        photoDataUrl: '',
-        doneDates: {},
-        createdAt: Date.now() - 2000
-      },
-      {
-        id: 'seed-eng-read',
-        title: 'English Reading Log + Summary',
-        subject: 'English',
-        dueDate: fri,
-        repeat: 'weekdays',
-        priority: 4,
-        est: '15m',
-        notes: '3-4 bullet notes after reading.',
-        photoDataUrl: '',
-        doneDates: {},
-        createdAt: Date.now() - 1000
-      }
-    ];
+    return [];
   }
 
   function createInitialState() {
@@ -136,6 +87,7 @@
       version: 1,
       skin: 'ink',
       tourDone: false,
+      seedsCleared: true,
       tasks: defaultSeedTasks()
     };
   }
@@ -150,8 +102,15 @@
       }
       const parsed = JSON.parse(raw);
       if (!parsed || typeof parsed !== 'object') return createInitialState();
-      if (!Array.isArray(parsed.tasks)) parsed.tasks = defaultSeedTasks();
-      parsed.tasks = parsed.tasks.map(function (t) {
+      if (!Array.isArray(parsed.tasks)) parsed.tasks = [];
+      let needsSave = false;
+      if (!parsed.seedsCleared) {
+        parsed.tasks = parsed.tasks.filter(function (t) {
+          return t && !LEGACY_SEED_IDS[t.id];
+        });
+        needsSave = true;
+      }
+      const normalizedTasks = parsed.tasks.map(function (t) {
         return {
           id: String(t.id || uid()),
           title: String(t.title || 'Untitled assignment'),
@@ -166,12 +125,15 @@
           createdAt: Number(t.createdAt || Date.now())
         };
       });
-      return {
+      const st = {
         version: 1,
         skin: parsed.skin === 'paper' ? 'paper' : 'ink',
         tourDone: Boolean(parsed.tourDone),
-        tasks: parsed.tasks
+        seedsCleared: true,
+        tasks: normalizedTasks
       };
+      if (needsSave) saveState(st);
+      return st;
     } catch (_) {
       return createInitialState();
     }

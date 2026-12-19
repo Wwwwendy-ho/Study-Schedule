@@ -53,7 +53,6 @@
     focusCard: document.getElementById('focus-card'),
     checklistItems: document.getElementById('checklist-items'),
     openScanBtn: document.getElementById('open-scan-btn'),
-    tourBtn: document.getElementById('tour-btn'),
     skinToggleBtn: document.getElementById('skin-toggle-btn'),
     backupBtn: document.getElementById('backup-btn'),
     modalRoot: document.getElementById('modal-root'),
@@ -1013,7 +1012,6 @@
     });
 
     els.backupBtn.addEventListener('click', openBackupModal);
-    els.tourBtn.addEventListener('click', startTutorial);
 
     window.addEventListener('storage', function (e) {
       if (e.key === 'sseuk-state-v1') syncSseukStats();
