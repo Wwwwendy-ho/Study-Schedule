@@ -943,7 +943,7 @@ button {
 
 /* Embedded Sseuk Workspace */
 .sseuk-workspace {
-  flex: 1;
+  flex: 1 0 auto;
   width: 100%;
   height: calc(100dvh - 54px - var(--safe-top));
   display: flex;
@@ -951,7 +951,8 @@ button {
 
 .sseuk-frame {
   width: 100%;
-  height: 100%;
+  height: calc(100dvh - 54px - var(--safe-top));
+  display: block;
   border: 0;
   background: #0a1426;
 }
@@ -1305,7 +1306,8 @@ button {
   body.mobile-sseuk-active .top-bar {
     display: none;
   }
-  body.mobile-sseuk-active .sseuk-workspace {
+  body.mobile-sseuk-active .sseuk-workspace,
+  body.mobile-sseuk-active .sseuk-frame {
     height: calc(100dvh - 58px - var(--safe-bottom));
   }
   .toast {
