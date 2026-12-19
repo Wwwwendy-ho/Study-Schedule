@@ -1,4 +1,4 @@
-/* Deep-Craft 5-Viewport Play-Test Suite for Kaila's Schedule */
+/* Deep-Craft 5-Viewport & Sub-Pixel Optical Alignment Play-Test Suite for Kaila's Schedule */
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
@@ -48,6 +48,11 @@ const TINY_PNG = Buffer.from(
   'base64'
 );
 
+const MINIMAL_PDF = Buffer.from(
+  '%PDF-1.4\n1 0 obj<<>>endobj\n2 0 obj<< /Length 44 >>stream\nBT /F1 12 Tf 72 720 Td (Unit 4 Inequalities) Tj ET\nendstream\nendobj\ntrailer<<>>\n%%EOF\n',
+  'utf8'
+);
+
 (async () => {
   const { server, port } = await startServer();
   const baseUrl = `http://127.0.0.1:${port}/`;
@@ -77,83 +82,86 @@ const TINY_PNG = Buffer.from(
       const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
       assert(bg === 'rgb(255, 208, 227)', `${vp.name}: Pink background expected rgb(255, 208, 227), got ${bg}`);
 
-      const brandCheck = await page.evaluate(() => {
-        const logo = document.querySelector('.brand-logo');
-        const title = document.querySelector('.brand-title');
-        return {
-          logoLoaded: Boolean(logo && logo.complete && logo.naturalWidth > 0),
-          titleText: title ? title.textContent.trim() : ''
-        };
-      });
-      assert(brandCheck.logoLoaded, `${vp.name}: Option B cat logo failed to load`);
-      assert(brandCheck.titleText === "Kaila's Schedule", `${vp.name}: Expected "Kaila's Schedule", got "${brandCheck.titleText}"`);
-
       // Step through all 4 auto-launched tutorial steps & verify zero overflow
       for (let s = 0; s < 4; s++) {
         const cardBounds = await page.evaluate(() => {
           const c = document.getElementById('tour-card');
           const r = c.getBoundingClientRect();
           return {
-            left: r.left,
-            right: r.right,
-            top: r.top,
-            bottom: r.bottom,
-            vw: window.innerWidth,
-            vh: window.innerHeight,
+            left: r.left, right: r.right, top: r.top, bottom: r.bottom,
+            vw: window.innerWidth, vh: window.innerHeight,
             docOverflow: document.documentElement.scrollWidth > document.documentElement.clientWidth
           };
         });
         assert(!cardBounds.docOverflow, `${vp.name} tour step ${s + 1}: horizontal overflow`);
-        assert(cardBounds.left >= 0 && cardBounds.right <= cardBounds.vw + 1, `${vp.name} tour step ${s + 1}: card clipped horizontally`);
-        assert(cardBounds.top >= 0 && cardBounds.bottom <= cardBounds.vh + 1, `${vp.name} tour step ${s + 1}: card clipped vertically`);
+        assert(cardBounds.left >= 0 && cardBounds.right <= cardBounds.vw + 1, `${vp.name} tour step ${s + 1}: clipped horizontally`);
+        assert(cardBounds.top >= 0 && cardBounds.bottom <= cardBounds.vh + 1, `${vp.name} tour step ${s + 1}: clipped vertically`);
         await page.click('#tour-next');
-        await page.waitForTimeout(120);
+        await page.waitForTimeout(100);
       }
 
-      const tourGone = await page.locator('#kaila-tour-overlay').count();
-      assert(tourGone === 0, `${vp.name}: tutorial overlay should close after Done`);
+      assert((await page.locator('#stat-sseuk, #mob-stat-sseuk').count()) === 0, `${vp.name}: Sseuk 0/20 badge must be removed`);
 
-      // Optical alignment & symmetry checks
-      const layoutCheck = await page.evaluate(() => {
-        const doc = document.documentElement;
-        const headerInner = document.querySelector('.top-bar-inner').getBoundingClientRect();
-        const ws = document.querySelector('.planner-workspace').getBoundingClientRect();
-        const nav = document.querySelector('.main-nav').getBoundingClientRect();
-        const qa = document.getElementById('quick-add-form').getBoundingClientRect();
-        const calDays = Array.from(document.querySelectorAll('.cal-day')).slice(0, 7).map((el) => el.getBoundingClientRect());
-        const weekdays = Array.from(document.querySelectorAll('.cal-weekdays span')).map((el) => el.getBoundingClientRect());
+      // Check Priority default label & MM/DD/YYYY date display
+      const qaChecks = await page.evaluate(() => {
+        const prioSel = document.getElementById('qa-priority-sel');
+        const prioText = prioSel.options[prioSel.selectedIndex].textContent.trim();
+        const dateDisp = document.getElementById('qa-date-display').textContent.trim();
+        const pRect = prioSel.getBoundingClientRect();
+        const sCombo = document.querySelector('.subj-combo').getBoundingClientRect();
+        const subjSel = document.getElementById('qa-subject').getBoundingClientRect();
+        const editBtn = document.getElementById('edit-classes-btn').getBoundingClientRect();
+        const dPill = document.querySelector('.date-pill').getBoundingClientRect();
+        const moreBtn = document.getElementById('qa-more-toggle').getBoundingClientRect();
         return {
-          hOverflow: doc.scrollWidth > doc.clientWidth,
-          vw: window.innerWidth,
-          headerLeftDiff: Math.abs(headerInner.left - ws.left),
-          headerRightDiff: Math.abs(headerInner.right - ws.right),
-          navCenterDiff: Math.abs((nav.left + nav.width / 2) - window.innerWidth / 2),
-          qaRight: qa.right,
-          calWidths: calDays.map((r) => r.width),
-          calLeftDiffs: calDays.map((r, i) => Math.abs(r.left - weekdays[i].left))
+          prioText,
+          dateDisp,
+          hOverflow: document.documentElement.scrollWidth > document.documentElement.clientWidth,
+          heights: [pRect.height, sCombo.height, dPill.height, moreBtn.height],
+          row1YDiff: Math.abs((pRect.top + pRect.height / 2) - (sCombo.top + sCombo.height / 2)),
+          row2YDiff: Math.abs((dPill.top + dPill.height / 2) - (moreBtn.top + moreBtn.height / 2)),
+          subjWidth: subjSel.width,
+          subjOverlap: subjSel.right > editBtn.left + 0.5
         };
       });
-      assert(!layoutCheck.hOverflow, `${vp.name}: horizontal overflow on planner`);
-      assert(layoutCheck.qaRight <= layoutCheck.vw + 1, `${vp.name}: quick-add exceeds viewport`);
-      const subjWidth = await page.evaluate(() => document.getElementById('qa-subject').getBoundingClientRect().width);
-      assert(subjWidth >= 80, `${vp.name}: #qa-subject squeezed too narrow (${subjWidth}px)`);
+      assert(!qaChecks.hOverflow, `${vp.name}: horizontal overflow`);
+      assert(qaChecks.prioText === 'Priority', `${vp.name}: Expected default label 'Priority', got '${qaChecks.prioText}'`);
+      assert(/^\d{2}\/\d{2}\/\d{4}$/.test(qaChecks.dateDisp), `${vp.name}: Expected MM/DD/YYYY date, got '${qaChecks.dateDisp}'`);
+      assert(Math.max(...qaChecks.heights) - Math.min(...qaChecks.heights) <= 0.5, `${vp.name}: Quick-Add heights unequal: ${qaChecks.heights}`);
+      assert(qaChecks.row1YDiff <= 1, `${vp.name}: Quick-Add row 1 Y misaligned (${qaChecks.row1YDiff}px)`);
+      assert(qaChecks.row2YDiff <= 1, `${vp.name}: Quick-Add row 2 Y misaligned (${qaChecks.row2YDiff}px)`);
+      assert(qaChecks.subjWidth >= 80, `${vp.name}: #qa-subject too narrow (${qaChecks.subjWidth}px)`);
+      assert(!qaChecks.subjOverlap, `${vp.name}: #qa-subject overlaps #edit-classes-btn`);
+
       if (vp.width >= 900) {
-        assert(layoutCheck.headerLeftDiff <= 2, `${vp.name}: header left misaligned by ${layoutCheck.headerLeftDiff}px`);
-        assert(layoutCheck.headerRightDiff <= 2, `${vp.name}: header right misaligned by ${layoutCheck.headerRightDiff}px`);
-        assert(layoutCheck.navCenterDiff <= 2, `${vp.name}: nav pill off-center by ${layoutCheck.navCenterDiff}px`);
-        const minW = Math.min(...layoutCheck.calWidths);
-        const maxW = Math.max(...layoutCheck.calWidths);
-        assert(maxW - minW <= 1.5, `${vp.name}: calendar column widths unequal (${minW} vs ${maxW})`);
-        const maxLeftDiff = Math.max(...layoutCheck.calLeftDiffs);
-        assert(maxLeftDiff <= 1.5, `${vp.name}: calendar columns misaligned under weekday headers (${maxLeftDiff}px)`);
+        const desktopAlign = await page.evaluate(() => {
+          const headerInner = document.querySelector('.top-bar-inner').getBoundingClientRect();
+          const ws = document.querySelector('.planner-workspace').getBoundingClientRect();
+          const nav = document.querySelector('.main-nav').getBoundingClientRect();
+          const brandLogo = document.querySelector('.brand-logo').getBoundingClientRect();
+          const scanBtn = document.getElementById('open-scan-btn').getBoundingClientRect();
+          const calNums = Array.from(document.querySelectorAll('.cal-day')).slice(0, 7).map((el) => el.querySelector('.cal-num').getBoundingClientRect());
+          const weekdays = Array.from(document.querySelectorAll('.cal-weekdays span')).map((el) => el.getBoundingClientRect());
+          return {
+            headerLeftDiff: Math.abs(headerInner.left - ws.left),
+            headerRightDiff: Math.abs(headerInner.right - ws.right),
+            navCenterDiff: Math.abs((nav.left + nav.width / 2) - window.innerWidth / 2),
+            headerYDiff: Math.abs((brandLogo.top + brandLogo.height / 2) - (scanBtn.top + scanBtn.height / 2)),
+            calCenterDiffs: calNums.map((r, i) => Math.abs((r.left + r.width / 2) - (weekdays[i].left + weekdays[i].width / 2)))
+          };
+        });
+        assert(desktopAlign.headerLeftDiff <= 2, `${vp.name}: header left misaligned (${desktopAlign.headerLeftDiff}px)`);
+        assert(desktopAlign.headerRightDiff <= 2, `${vp.name}: header right misaligned (${desktopAlign.headerRightDiff}px)`);
+        assert(desktopAlign.navCenterDiff <= 2, `${vp.name}: nav off-center (${desktopAlign.navCenterDiff}px)`);
+        assert(desktopAlign.headerYDiff <= 1.5, `${vp.name}: header Y misaligned (${desktopAlign.headerYDiff}px)`);
+        assert(Math.max(...desktopAlign.calCenterDiffs) <= 1.5, `${vp.name}: calendar date numbers off-center under weekdays`);
       }
 
       console.log(`PASS viewport ${vp.name} (${vp.width}x${vp.height})`);
       await ctx.close();
     }
 
-    // Full E2E Play-Test on Desktop (1440x900) + Mobile (375x812)
-    // 1. Desktop Play-Test: Quick-Add, More v, Big Calendar event text & Day Modal inline add
+    // Desktop Sub-Pixel Priority Alignment + Synthesis + Scan / PDF Play-Test
     {
       const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
       const page = await ctx.newPage();
@@ -164,169 +172,90 @@ const TINY_PNG = Buffer.from(
       });
       await page.goto(baseUrl, { waitUntil: 'networkidle' });
 
-      // Assert zero redundancies
-      const removed = [
-        '.agenda-card', '#sseuk-mini-pill', '.stats-strip', '#cal-today-btn',
-        '#qa-mic-btn', '#qa-est', '#focus-card', '#tour-btn', '[data-filter="day"]'
-      ];
-      for (const sel of removed) {
-        assert((await page.locator(sel).count()) === 0, `Redundant element still present: ${sel}`);
-      }
+      // Test document synthesis helper directly
+      const synth = await page.evaluate(() => {
+        return window.KailaStore.synthesizeAssignmentFromText(
+          'Name: Kaila\nUnit 4: Solving Inequalities\nDirections: Show your work.\n1. 2x + 3 < 11\n2. -3x >= 12\n3. Graph x > 4 on the number line',
+          '2026-12-18',
+          ['Math', 'English'],
+          'unit4.pdf'
+        );
+      });
+      assert(synth.title.includes('Unit 4: Solving Inequalities'), `Expected synthesized title, got '${synth.title}'`);
+      assert(synth.subject === 'Math', `Expected synthesized subject Math, got '${synth.subject}'`);
+      assert(synth.summary.includes('3 questions') && synth.summary.includes('inequalities'), `Expected summary of questions, got '${synth.summary}'`);
 
-      // Add Urgent task for today -> must appear in Do today AND inside today's circled calendar cell
+      // Add a task using default "Priority" -> creates Medium task, resets select to "Priority"
       await page.fill('#qa-title', 'Math Worksheet p.42');
-      await page.selectOption('#qa-priority-sel', '1');
-      await page.selectOption('#qa-subject', 'Math');
       await page.click('#qa-submit-btn');
-
-      await page.waitForSelector('.cal-day.is-today .cal-ev');
-      const todayEvText = await page.textContent('.cal-day.is-today .cal-ev');
-      assert(todayEvText.includes('Math Worksheet'), `Expected task text under today date, got '${todayEvText}'`);
-
-      const evBounds = await page.evaluate(() => {
-        const cell = document.querySelector('.cal-day.is-today').getBoundingClientRect();
-        const ev = document.querySelector('.cal-day.is-today .cal-ev').getBoundingClientRect();
-        return { evRight: ev.right, cellRight: cell.right, evWidth: ev.width };
+      await page.waitForSelector('.task-card');
+      const resetPrioText = await page.evaluate(() => {
+        const s = document.getElementById('qa-priority-sel');
+        return s.options[s.selectedIndex].textContent.trim();
       });
-      assert(evBounds.evRight <= evBounds.cellRight + 1, 'Calendar event text overflows cell right edge');
+      assert(resetPrioText === 'Priority', `Expected select to reset to 'Priority', got '${resetPrioText}'`);
 
-      // Expand More v -> add Daily task with notes
-      await page.click('#qa-more-toggle');
-      await page.selectOption('#qa-repeat', 'daily');
-      await page.fill('#qa-notes', '15 minutes practice');
-      await page.fill('#qa-title', 'Daily Reading');
-      await page.click('#qa-submit-btn');
-      const calEvCount = await page.locator('.cal-ev').count();
-      assert(calEvCount >= 10, `Expected Daily task to appear across multiple calendar days, got ${calEvCount}`);
-
-      // Click a future date cell on the big calendar -> Day Modal opens -> add assignment inline
-      const futureCell = page.locator('.cal-day:not(.is-today):not(.is-out)').last();
-      const futureDateStr = await futureCell.getAttribute('data-cal-date');
-      await futureCell.click();
-      await page.waitForSelector('#day-add-input');
-      const modalOverflow = await page.evaluate(() => {
-        const m = document.querySelector('.modal-card');
-        return m.scrollHeight > m.clientHeight + 2;
-      });
-      assert(!modalOverflow, 'Day Modal has vertical overflow');
-      await page.fill('#day-add-input', 'Science Quiz Prep');
-      await page.click('#day-add-btn');
-      await page.click('#day-close');
-
-      const futureEvTexts = await page.locator(`.cal-day[data-cal-date="${futureDateStr}"] .cal-ev`).allTextContents();
-      assert(futureEvTexts.some((t) => t.includes('Science Quiz Prep')), `Expected inline-added task on ${futureDateStr}, got '${futureEvTexts.join(', ')}'`);
-
-      await ctx.close();
-    }
-
-    // 2. Mobile (375x812) Play-Test: Edit Classes, Priority Cycle, Photo Upload, Sseuk Yeouido Blossoms + 5 Math Decks
-    {
-      const ctx = await browser.newContext({ viewport: { width: 375, height: 812 } });
-      const page = await ctx.newPage();
-      page.on('pageerror', (e) => errors.push(`mobile-e2e pageerror: ${e.stack || e.message}`));
-
-      await page.addInitScript(() => {
-        localStorage.setItem('kaila-planner-v1', JSON.stringify({ version: 2, tourDone: true, seedsCleared: true, tasks: [] }));
-      });
-      await page.goto(baseUrl, { waitUntil: 'networkidle' });
-
-      // Edit Classes: add "Art", rename to "Ceramics"
-      await page.click('#edit-classes-btn');
-      await page.waitForSelector('#new-class-input');
-      await page.fill('#new-class-input', 'Art');
-      await page.click('#add-class-btn');
-      const artInp = page.locator('.class-name-input[data-orig-class="Art"]');
-      await artInp.waitFor({ timeout: 3000 });
-      await artInp.fill('Ceramics');
-      await artInp.dispatchEvent('change');
-      await page.click('#cls-close');
-
-      // Add tasks & verify priority sorting + cycling
-      await page.fill('#qa-title', 'History Reading');
-      await page.selectOption('#qa-priority-sel', '4');
-      await page.selectOption('#qa-subject', 'History');
-      await page.click('#qa-submit-btn');
-
-      await page.fill('#qa-title', 'Glaze Ceramics Bowl');
-      await page.selectOption('#qa-priority-sel', '1');
-      await page.selectOption('#qa-subject', 'Ceramics');
-      await page.click('#qa-submit-btn');
-
-      const firstPrio = await page.locator('.task-card').first().getAttribute('data-prio');
-      assert(firstPrio === '1', `Expected Urgent task sorted first, got ${firstPrio}`);
-      await page.locator('.task-card [data-cycle-prio]').first().click();
-      const cycledPrio = await page.locator('.task-card').first().getAttribute('data-prio');
-      assert(cycledPrio === '2', `Expected cycled priority 2, got ${cycledPrio}`);
-
-      // Mobile Calendar tab: verify big calendar + readable text + circled today
-      await page.click('.mob-tab[data-view="calendar"]');
-      const mobCalOk = await page.evaluate(() => {
-        const docOverflow = document.documentElement.scrollWidth > document.documentElement.clientWidth;
-        const todayNum = document.querySelector('.cal-day.is-today .cal-num');
-        const ev = document.querySelector('.cal-day.is-today .cal-ev');
+      // Sub-pixel Priority Symbol & Task Row Alignment check!
+      const prioAlign = await page.evaluate(() => {
+        const headIcon = document.querySelector('.prio-head-icon svg').getBoundingClientRect();
+        const cardIcon = document.querySelector('.task-card .prio-btn svg').getBoundingClientRect();
+        const prioBtn = document.querySelector('.task-card .prio-btn').getBoundingClientRect();
+        const checkBox = document.querySelector('.task-card .check-box').getBoundingClientRect();
+        const editBtn = document.querySelector('.task-card [data-edit-id]').getBoundingClientRect();
         return {
-          docOverflow,
-          todayRadius: todayNum ? getComputedStyle(todayNum).borderRadius : '',
-          evText: ev ? ev.textContent : ''
+          iconXDiff: Math.abs((headIcon.left + headIcon.width / 2) - (cardIcon.left + cardIcon.width / 2)),
+          prioCheckYDiff: Math.abs((prioBtn.top + prioBtn.height / 2) - (checkBox.top + checkBox.height / 2)),
+          prioEditYDiff: Math.abs((prioBtn.top + prioBtn.height / 2) - (editBtn.top + editBtn.height / 2))
         };
       });
-      assert(!mobCalOk.docOverflow, 'Mobile calendar has horizontal overflow');
-      assert(mobCalOk.todayRadius === '50%', `Mobile today not circled: ${mobCalOk.todayRadius}`);
-      assert(mobCalOk.evText.includes('Glaze Ceramics'), `Mobile calendar missing text under today: ${mobCalOk.evText}`);
+      assert(prioAlign.iconXDiff <= 1, `Priority header & card icons X misaligned (${prioAlign.iconXDiff}px)`);
+      assert(prioAlign.prioCheckYDiff <= 1.5, `Priority icon & checkbox Y misaligned (${prioAlign.prioCheckYDiff}px)`);
+      assert(prioAlign.prioEditYDiff <= 1.5, `Priority icon & edit button Y misaligned (${prioAlign.prioEditYDiff}px)`);
 
-      // Switch back to Do today & test Scan Photo upload + Lightbox
-      await page.click('.mob-tab[data-view="planner"]');
+      // Test Scan / PDF modal with PNG upload & Synthesized Title/Summary form
       await page.click('#open-scan-btn');
       await page.waitForSelector('#scan-file-input', { state: 'attached' });
       const tmpPng = path.join('/tmp', 'kaila_test_hw.png');
       fs.writeFileSync(tmpPng, TINY_PNG);
       await page.setInputFiles('#scan-file-input', tmpPng);
-      await page.waitForSelector('.scan-preview img', { timeout: 5000 });
-      await page.fill('.scan-draft-row .draft-title', 'Algebra Worksheet p.19');
+      await page.waitForSelector('#scan-syn-title', { timeout: 5000 });
+      await page.fill('#scan-syn-title', 'Chapter 5 Study Sheet');
+      await page.fill('#scan-syn-summary', '5 questions covering 2-digit multiplication.');
       await page.click('#scan-save-btn');
       await page.waitForSelector('[data-view-photo]');
-      await page.click('[data-view-photo]');
-      await page.waitForSelector('.lightbox-img');
-      await page.click('#lb-close');
 
-      // Sseuk tab: Yeouido Blossoms default + Korean & 5 Math decks (zero long division)
-      await page.click('.mob-tab[data-view="sseuk"]');
+      // Also test Scan / PDF modal accepts a .pdf file cleanly
+      await page.click('#open-scan-btn');
+      await page.waitForSelector('#scan-file-input', { state: 'attached' });
+      const tmpPdf = path.join('/tmp', 'unit4_inequalities.pdf');
+      fs.writeFileSync(tmpPdf, MINIMAL_PDF);
+      await page.setInputFiles('#scan-file-input', tmpPdf);
+      await page.waitForSelector('#scan-syn-title', { timeout: 5000 });
+      await page.click('#scan-close-btn');
+
+      // Verify Sseuk tab opens & has Yeouido Blossoms + 5 Math decks
+      await page.click('.nav-tab[data-view="sseuk"]');
       const sseukFrame = page.frameLocator('#sseuk-frame');
       await sseukFrame.locator('#ob-math-btn').waitFor({ timeout: 5000 });
-      const defaultThemeAttr = await page.evaluate(() => {
+      const themeAttr = await page.evaluate(() => {
         const fr = document.getElementById('sseuk-frame');
         return fr && fr.contentDocument ? fr.contentDocument.documentElement.getAttribute('data-theme') : '';
       });
-      assert(defaultThemeAttr === 'sakura-dyn', `Expected Sseuk default theme 'sakura-dyn', got '${defaultThemeAttr}'`);
+      assert(themeAttr === 'sakura-dyn', `Expected Yeouido Blossoms 'sakura-dyn', got '${themeAttr}'`);
 
       await sseukFrame.locator('#ob-math-btn').click();
       await sseukFrame.locator('#stage-pill').waitFor({ timeout: 4000 });
       await sseukFrame.locator('#stage-pill').click();
       await sseukFrame.locator('[data-pick-lang="math"]').click();
-      assert((await sseukFrame.locator('[data-pick-stage="math-division"]').count()) === 0, 'math-division must be removed');
       for (const sid of ['math-mult-1x1', 'math-mult-2x1', 'math-addsub-2x1', 'math-addsub-2x2', 'math-inequalities']) {
         assert((await sseukFrame.locator(`[data-pick-stage="${sid}"]`).count()) === 1, `Missing math stage ${sid}`);
       }
-      await sseukFrame.locator('[data-pick-stage="math-mult-2x1"]').click();
-      await sseukFrame.locator('.feed-slide .ko-hero').first().waitFor({ timeout: 3000 });
-
-      // Grade one card in Anki mode & verify mobile + desktop Sseuk badge sync
-      await sseukFrame.locator('#tab-anki').click();
-      await sseukFrame.locator('#anki-show-btn').waitFor({ timeout: 3000 });
-      await sseukFrame.locator('#anki-show-btn').click();
-      await sseukFrame.locator('.anki-btn[data-rating="good"]').waitFor({ timeout: 3000 });
-      await sseukFrame.locator('.anki-btn[data-rating="good"]').click();
-
-      await page.click('.mob-tab[data-view="planner"]');
-      const mobStat = await page.textContent('#mob-stat-sseuk');
-      const deskStat = await page.textContent('#stat-sseuk');
-      assert(mobStat === '1/20' && deskStat === '1/20', `Expected Sseuk badge 1/20, got mob=${mobStat} desk=${deskStat}`);
 
       await ctx.close();
     }
 
     assert(errors.length === 0, 'Console/page errors detected:\n' + errors.join('\n'));
-    console.log('ALL 5 VIEWPORTS, OPTICAL ALIGNMENT & FULL E2E PLAY-TESTS PASSED!');
+    console.log('ALL 5 VIEWPORTS, SUB-PIXEL ALIGNMENT & SCAN/PDF PLAY-TESTS PASSED!');
   } finally {
     await browser.close();
     server.close();

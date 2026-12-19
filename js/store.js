@@ -40,6 +40,12 @@
     return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
   }
 
+  function formatMDY(dateStr) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dateStr || ''));
+    if (!m) return String(dateStr || '');
+    return m[2] + '/' + m[3] + '/' + m[1];
+  }
+
   function parseDate(str) {
     const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(str || ''));
     if (!m) return new Date();
@@ -325,7 +331,7 @@
     for (let i = 0; i < list.length; i++) {
       if (low.indexOf(list[i].toLowerCase()) !== -1) return list[i];
     }
-    if (/\b(math|algebra|division|fraction|decimal|inequalit|geometry|calc|pemdas|equation|worksheet|ch\.?\s*\d|p\.?\s*\d+)\b/.test(low)) {
+    if (/\b(math|algebra|division|fraction\w*|decimal\w*|inequalit\w*|geometry|calc\w*|pemdas|equation\w*|graph\w*|multiply|multiplicat\w*|worksheet|ch\.?\s*\d|p\.?\s*\d+)\b/.test(low)) {
       return list.indexOf('Math') !== -1 ? 'Math' : list[0];
     }
     if (/\b(korean|hangul|한국어|한글|sseuk|vocab)\b/.test(low)) {
@@ -445,6 +451,91 @@
     });
   }
 
+  function synthesizeAssignmentFromText(rawText, defaultDate, subjects, fileName) {
+    const text = String(rawText || '').trim();
+    const subj = guessSubjectFromText(text + ' ' + (fileName || ''), subjects);
+    const due = guessDateFromText(text, defaultDate);
+    const low = text.toLowerCase();
+    const priority = /\b(test|exam|quiz|midterm|final|urgent)\b/.test(low) ? 1 : 3;
+
+    const lines = text
+      .split(/\r?\n/)
+      .map(function (l) { return l.replace(/\s+/g, ' ').trim(); })
+      .filter(function (l) {
+        if (l.length < 3) return false;
+        if (/^(name|date|period|class|teacher|score|grade|page)\s*[:_]/i.test(l)) return false;
+        if (/^\d{1,2}\s*\/\s*\d{1,2}(\s*\/\s*\d{2,4})?$/.test(l)) return false;
+        return true;
+      });
+
+    // Detect question/problem count
+    const numbered = lines.filter(function (l) { return /^(?:#?\d+[.)]\s+|\(\d+\)\s+|q\d+[:.\s])/i.test(l); });
+    const rangeMatch = /\bproblems?\s*#?(\d+)\s*(?:-|to|–)\s*(\d+)\b/i.exec(text);
+    const problemCount = rangeMatch
+      ? Math.max(1, Number(rangeMatch[2]) - Number(rangeMatch[1]) + 1)
+      : numbered.length;
+
+    // Detect topic themes
+    const topics = [];
+    if (/\binequalit|<|>|≤|≥/.test(low)) topics.push('solving inequalities');
+    if (/\bequation|solve for [a-z]|algebra|variable/.test(low)) topics.push('equations');
+    if (/\bgraph|number line|plot|coordinate/.test(low)) topics.push('graphing');
+    if (/\bmultiply|multiplication|product|×/.test(low)) topics.push('multiplication');
+    if (/\badd|subtract|sum|difference/.test(low)) topics.push('addition & subtraction');
+    if (/\bfraction|decimal|percent/.test(low)) topics.push('fractions & decimals');
+    if (/\breading|passage|comprehension|chapter|story/.test(low)) topics.push('reading comprehension');
+    if (/\bvocab|vocabulary|define|definition|matching/.test(low)) topics.push('vocabulary & definitions');
+    if (/\bessay|paragraph|explain|short answer|write about/.test(low)) topics.push('written responses');
+    if (/\bmultiple choice|circle the correct/.test(low)) topics.push('multiple choice');
+
+    // Pick crisp heading as title
+    let heading = '';
+    for (let i = 0; i < Math.min(lines.length, 6); i++) {
+      const l = lines[i];
+      if (!/^(?:#?\d+[.)]|directions?:|instructions?:)/i.test(l) && l.length >= 4 && l.length <= 72) {
+        heading = l.replace(/[:\-–\s]+$/, '');
+        break;
+      }
+    }
+    const cleanStem = String(fileName || '')
+      .replace(/\.[^.]+$/, '')
+      .replace(/[_-]+/g, ' ')
+      .trim();
+
+    let title = heading;
+    if (!title) {
+      if (topics.length) title = subj + ' — ' + topics[0].charAt(0).toUpperCase() + topics[0].slice(1);
+      else if (cleanStem) title = cleanStem.charAt(0).toUpperCase() + cleanStem.slice(1);
+      else title = subj + ' Assignment';
+    }
+    title = title.slice(0, 90);
+
+    // Build concise summary of what the questions are about
+    const dirLine = lines.find(function (l) { return /^(directions?|instructions?|note)\s*:/i.test(l); });
+    const parts = [];
+    if (problemCount > 0 && topics.length) {
+      parts.push(problemCount + ' questions covering ' + topics.slice(0, 3).join(', ') + '.');
+    } else if (problemCount > 0) {
+      parts.push(problemCount + ' practice questions.');
+    } else if (topics.length) {
+      parts.push('Covers ' + topics.slice(0, 3).join(', ') + '.');
+    }
+    if (dirLine) {
+      parts.push(dirLine.slice(0, 110));
+    } else if (!parts.length && lines.length) {
+      const preview = lines.filter(function (l) { return l !== heading; }).slice(0, 2).join(' · ');
+      if (preview) parts.push(preview.slice(0, 160));
+    }
+
+    return {
+      title: title,
+      subject: subj,
+      priority: priority,
+      dueDate: due,
+      summary: parts.join(' ').slice(0, 220)
+    };
+  }
+
   function readSseukToday() {
     try {
       const raw = global.localStorage.getItem(SSEUK_KEY);
@@ -476,6 +567,7 @@
     sortTasksByPriority: sortTasksByPriority,
     todayStr: todayStr,
     formatDate: formatDate,
+    formatMDY: formatMDY,
     parseDate: parseDate,
     addDays: addDays,
     loadState: loadState,
@@ -488,6 +580,7 @@
     deleteTask: deleteTask,
     parseSpokenAssignment: parseSpokenAssignment,
     parseAssignmentsFromText: parseAssignmentsFromText,
+    synthesizeAssignmentFromText: synthesizeAssignmentFromText,
     readSseukToday: readSseukToday
   };
 })(window);

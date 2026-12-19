@@ -9,31 +9,28 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <title>Kaila's Schedule</title>
   <link rel="manifest" href="./manifest.webmanifest" />
-  <link rel="apple-touch-icon" sizes="180x180" href="./icons/icon-180.png?v=7" />
-  <link rel="icon" type="image/svg+xml" href="./icons/cat-icon.svg?v=7" />
-  <link rel="stylesheet" href="./css/ink.css?v=8" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/icon-180.png?v=9" />
+  <link rel="icon" type="image/svg+xml" href="./icons/cat-icon.svg?v=9" />
+  <link rel="stylesheet" href="./css/ink.css?v=9" />
 </head>
 <body>
   <div id="kaila-app" class="kaila-app">
     <header class="top-bar">
       <div class="top-bar-inner">
         <div class="brand">
-          <img src="./icons/cat-icon.svg?v=7" class="brand-logo" alt="Kaila's Schedule cat logo" />
+          <img src="./icons/cat-icon.svg?v=9" class="brand-logo" alt="Kaila's Schedule cat logo" />
           <span class="brand-title">Kaila's Schedule</span>
         </div>
 
         <nav class="main-nav" aria-label="Workspace">
           <button type="button" class="nav-tab active" data-view="planner">Planner</button>
-          <button type="button" class="nav-tab" data-view="sseuk">
-            <span>Sseuk 쓱</span>
-            <span id="stat-sseuk" class="nav-badge">0/20</span>
-          </button>
+          <button type="button" class="nav-tab" data-view="sseuk">Sseuk 쓱</button>
         </nav>
 
         <div class="top-actions">
-          <button type="button" id="open-scan-btn" class="btn-accent" title="Scan assignment photo">
+          <button type="button" id="open-scan-btn" class="btn-accent" title="Scan photo or upload PDF">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
-            <span class="btn-label">Scan Photo</span>
+            <span class="btn-label">Scan / PDF</span>
           </button>
         </div>
       </div>
@@ -53,17 +50,24 @@
           </div>
           <div class="quick-row-meta">
             <select id="qa-priority-sel" class="ink-select" aria-label="Priority">
+              <option value="" selected>Priority</option>
               <option value="1">Urgent</option>
               <option value="2">High</option>
-              <option value="3" selected>Medium</option>
+              <option value="3">Medium</option>
               <option value="4">Low</option>
               <option value="0">None</option>
             </select>
             <div class="subj-combo">
               <select id="qa-subject" class="ink-select" aria-label="Class subject"></select>
-              <button type="button" id="edit-classes-btn" class="subj-edit-btn" aria-label="Edit classes" title="Edit classes">✎</button>
+              <button type="button" id="edit-classes-btn" class="subj-edit-btn" aria-label="Edit classes" title="Edit classes">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>
+              </button>
             </div>
-            <input type="date" id="qa-date" class="ink-input ink-date" aria-label="Due date" />
+            <label class="date-pill" for="qa-date" title="Pick due date">
+              <span id="qa-date-display" class="date-pill-text">12/18/2026</span>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              <input type="date" id="qa-date" class="date-native-overlay" aria-label="Due date" />
+            </label>
             <button type="button" id="qa-more-toggle" class="chip-btn" aria-expanded="false">More ▾</button>
           </div>
           <div id="qa-more-row" class="qa-more-row hidden">
@@ -95,8 +99,12 @@
           <div class="cal-head">
             <h2 id="cal-month-label" class="cal-month-label">December 2026</h2>
             <div class="cal-nav">
-              <button type="button" id="cal-prev-btn" class="icon-btn-sm" aria-label="Previous month">‹</button>
-              <button type="button" id="cal-next-btn" class="icon-btn-sm" aria-label="Next month">›</button>
+              <button type="button" id="cal-prev-btn" class="icon-btn-sm" aria-label="Previous month">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+              </button>
+              <button type="button" id="cal-next-btn" class="icon-btn-sm" aria-label="Next month">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+              </button>
             </div>
           </div>
 
@@ -123,7 +131,7 @@
       </button>
       <button type="button" class="mob-tab" data-view="sseuk">
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
-        <span>Sseuk <em id="mob-stat-sseuk" class="mob-badge">0/20</em></span>
+        <span>Sseuk 쓱</span>
       </button>
     </nav>
 
@@ -131,8 +139,8 @@
     <div id="toast" class="toast hidden"></div>
   </div>
 
-  <script src="./js/store.js?v=7"></script>
-  <script src="./js/scanner.js?v=7"></script>
-  <script src="./js/app.js?v=8"></script>
+  <script src="./js/store.js?v=9"></script>
+  <script src="./js/scanner.js?v=9"></script>
+  <script src="./js/app.js?v=9"></script>
 </body>
 </html>

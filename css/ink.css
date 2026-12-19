@@ -136,20 +136,6 @@ button {
   color: #ffffff;
 }
 
-.nav-badge {
-  font-size: 11px;
-  font-weight: 800;
-  padding: 1px 7px;
-  border-radius: 999px;
-  background: var(--surface-2);
-  color: var(--accent);
-}
-
-.nav-tab.active .nav-badge {
-  background: rgba(255, 255, 255, 0.24);
-  color: #ffffff;
-}
-
 .top-actions {
   justify-self: end;
   display: flex;
@@ -260,9 +246,9 @@ button {
 
 .subj-combo {
   display: flex;
-  align-items: stretch;
+  align-items: center;
   min-width: 0;
-  height: 32px;
+  height: 34px;
   background: var(--surface-2);
   border-radius: 11px;
   overflow: hidden;
@@ -271,27 +257,77 @@ button {
 .subj-combo .ink-select {
   flex: 1;
   min-width: 0;
-  height: 32px;
+  height: 34px;
+  line-height: 34px;
   border-radius: 0;
-  padding: 0 6px 0 9px;
-  background: transparent;
+  padding: 0 24px 0 10px;
+  background-color: transparent;
 }
 
 .subj-edit-btn {
   flex-shrink: 0;
-  width: 28px;
-  height: 32px;
+  width: 32px;
+  height: 34px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 12px;
   color: var(--muted);
   border-left: 1px solid var(--hairline);
+}
+
+.subj-edit-btn svg,
+.prio-btn svg,
+.prio-head-icon svg,
+.mini-btn svg,
+.icon-btn-sm svg,
+.date-pill svg {
+  display: block;
 }
 
 .subj-edit-btn:hover {
   color: var(--accent);
   background: rgba(230, 62, 128, 0.08);
+}
+
+.date-pill {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  height: 34px;
+  padding: 0 10px;
+  border-radius: 11px;
+  background: var(--surface-2);
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ink);
+  cursor: pointer;
+  overflow: hidden;
+  min-width: 0;
+}
+
+.date-pill-text {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.date-pill svg {
+  flex-shrink: 0;
+  color: var(--muted);
+}
+
+.date-native-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  border: 0;
+  margin: 0;
+  padding: 0;
 }
 
 .qa-more-row {
@@ -303,15 +339,27 @@ button {
 .ink-input,
 .ink-select,
 .ink-textarea {
-  background: var(--surface-2);
+  background-color: var(--surface-2);
   border: 1px solid transparent;
   border-radius: 11px;
-  height: 32px;
-  padding: 0 10px;
+  height: 34px;
+  padding: 0 11px;
   font-size: 12.5px;
   font-weight: 700;
   color: var(--ink);
   min-width: 0;
+}
+
+.ink-select {
+  appearance: none;
+  -webkit-appearance: none;
+  line-height: 34px;
+  padding: 0 28px 0 11px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%234a1530' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 9px center;
+  background-size: 12px 12px;
+  cursor: pointer;
 }
 
 .ink-textarea {
@@ -329,21 +377,16 @@ button {
 .ink-select:focus,
 .ink-textarea:focus {
   outline: none;
-  background: #ffffff;
+  background-color: #ffffff;
   border-color: var(--accent);
 }
 
-.ink-date {
-  width: 100%;
-  padding: 0 8px;
-}
-
 .chip-btn {
-  height: 32px;
-  padding: 0 11px;
+  height: 34px;
+  padding: 0 12px;
   border-radius: 999px;
   background: var(--surface-2);
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 700;
   color: var(--muted);
   white-space: nowrap;
@@ -408,7 +451,7 @@ button {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 8px 14px 6px;
+  padding: 8px 12px 7px;
   font-size: 12px;
   font-weight: 800;
   color: var(--muted);
@@ -418,11 +461,20 @@ button {
 .prio-group-left {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 9px;
+}
+
+.prio-head-icon {
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .task-card {
-  padding: 10px 14px;
+  padding: 10px 12px;
   display: flex;
   align-items: flex-start;
   gap: 9px;
@@ -493,7 +545,7 @@ button {
 .task-title {
   font-size: 14px;
   font-weight: 700;
-  line-height: 1.32;
+  line-height: 24px;
   word-break: break-word;
 }
 
@@ -537,11 +589,10 @@ button {
 }
 
 .mini-btn {
-  width: 26px;
-  height: 26px;
+  width: 24px;
+  height: 24px;
   border-radius: 8px;
   background: var(--surface-2);
-  font-size: 12px;
   color: var(--muted);
   display: inline-flex;
   align-items: center;
@@ -948,6 +999,34 @@ button {
   background: #ffe3ef;
 }
 
+.scan-syn-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.scan-raw-details {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.scan-raw-details summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.scan-raw-pre {
+  margin: 6px 0 0;
+  padding: 8px;
+  border-radius: 10px;
+  background: #ffe3ef;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px;
+  white-space: pre-wrap;
+  max-height: 110px;
+  overflow-y: auto;
+}
+
 .cta-row {
   display: flex;
   gap: 8px;
@@ -1088,6 +1167,11 @@ button {
   .subj-combo .ink-select,
   .subj-edit-btn {
     height: 36px;
+    line-height: 36px;
+  }
+  .date-pill {
+    height: 36px;
+    font-size: 15px;
   }
   .ink-input,
   .ink-select,
@@ -1097,6 +1181,9 @@ button {
     min-width: 0;
     width: 100%;
     height: 36px;
+  }
+  .ink-select {
+    line-height: 36px;
   }
   .ink-textarea {
     height: auto;
@@ -1163,11 +1250,6 @@ button {
     font-size: 11px;
     font-weight: 700;
     color: var(--muted);
-  }
-  .mob-badge {
-    font-style: normal;
-    color: var(--accent);
-    font-weight: 800;
   }
   .mob-tab.active {
     color: var(--accent);

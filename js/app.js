@@ -1,4 +1,4 @@
-/* Kaila's Schedule — Deep-Crafted Pink Stationery UI, Big Calendar with Event Text, Editable Classes & Sseuk Sync */
+/* Kaila's Schedule — Deep-Crafted Pink Stationery UI, Big Calendar with Event Text & Editable Classes */
 (function () {
   'use strict';
 
@@ -11,6 +11,10 @@
   let doneCollapsed = true;
   let toastTimer = null;
 
+  const SVG_PENCIL = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>';
+  const SVG_CLOSE = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
+  const SVG_CAL = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>';
+
   const els = {
     plannerWorkspace: document.getElementById('planner-workspace'),
     sseukWorkspace: document.getElementById('sseuk-workspace'),
@@ -18,8 +22,6 @@
     calGrid: document.getElementById('cal-grid'),
     calPrevBtn: document.getElementById('cal-prev-btn'),
     calNextBtn: document.getElementById('cal-next-btn'),
-    statSseuk: document.getElementById('stat-sseuk'),
-    mobStatSseuk: document.getElementById('mob-stat-sseuk'),
     quickAddForm: document.getElementById('quick-add-form'),
     qaTitle: document.getElementById('qa-title'),
     qaMoreToggle: document.getElementById('qa-more-toggle'),
@@ -29,6 +31,7 @@
     qaSubject: document.getElementById('qa-subject'),
     editClassesBtn: document.getElementById('edit-classes-btn'),
     qaDate: document.getElementById('qa-date'),
+    qaDateDisplay: document.getElementById('qa-date-display'),
     qaRepeat: document.getElementById('qa-repeat'),
     checklistItems: document.getElementById('checklist-items'),
     openScanBtn: document.getElementById('open-scan-btn'),
@@ -96,13 +99,17 @@
     }).join('');
   }
 
+  function syncQuickDateDisplay() {
+    if (!els.qaDate || !els.qaDateDisplay) return;
+    els.qaDateDisplay.textContent = Store.formatMDY(els.qaDate.value || Store.todayStr());
+  }
+
   function formatFriendlyDate(dateStr) {
     const td = Store.todayStr();
     if (dateStr === td) return 'Today';
     if (dateStr === Store.addDays(td, 1)) return 'Tomorrow';
     if (dateStr === Store.addDays(td, -1)) return 'Yesterday';
-    const d = Store.parseDate(dateStr);
-    return d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+    return Store.formatMDY(dateStr);
   }
 
   function setView(view) {
@@ -120,19 +127,7 @@
       document.body.classList.remove('mobile-sseuk-active');
       els.plannerWorkspace.classList.toggle('mob-calendar', view === 'calendar');
       els.plannerWorkspace.classList.toggle('mob-checklist', view === 'planner');
-      syncSseukStats();
     }
-  }
-
-  function syncSseukStats() {
-    const info = Store.readSseukToday();
-    const txt = info.count + '/' + info.goal;
-    if (els.statSseuk) els.statSseuk.textContent = txt;
-    if (els.mobStatSseuk) els.mobStatSseuk.textContent = txt;
-  }
-
-  function renderSummary() {
-    syncSseukStats();
   }
 
   function renderCalendar() {
@@ -241,8 +236,8 @@
             : '') +
         '</div>' +
         '<div class="task-actions">' +
-          '<button type="button" class="mini-btn" data-edit-id="' + escapeHtml(t.id) + '" aria-label="Edit assignment" title="Edit">✎</button>' +
-          '<button type="button" class="mini-btn danger" data-del-id="' + escapeHtml(t.id) + '" aria-label="Delete assignment" title="Delete">✕</button>' +
+          '<button type="button" class="mini-btn" data-edit-id="' + escapeHtml(t.id) + '" aria-label="Edit assignment" title="Edit">' + SVG_PENCIL + '</button>' +
+          '<button type="button" class="mini-btn danger" data-del-id="' + escapeHtml(t.id) + '" aria-label="Delete assignment" title="Delete">' + SVG_CLOSE + '</button>' +
         '</div>' +
       '</article>'
     );
@@ -277,7 +272,7 @@
       html +=
         '<div class="prio-sheet">' +
           '<div class="prio-group-head">' +
-            '<span class="prio-group-left">' + renderPriorityIcon(pGroup.id) + ' <span>' + escapeHtml(pGroup.label) + '</span></span>' +
+            '<span class="prio-group-left"><span class="prio-head-icon">' + renderPriorityIcon(pGroup.id) + '</span><span>' + escapeHtml(pGroup.label) + '</span></span>' +
             '<span>' + groupEntries.length + '</span>' +
           '</div>' +
           groupEntries.map(renderTaskCardHtml).join('') +
@@ -375,8 +370,8 @@
                 '</button>' +
                 '<span class="task-title">' + escapeHtml(t.title) + '</span>' +
                 '<span class="badge-subj" style="color:' + col + '">' + escapeHtml(t.subject) + '</span>' +
-                '<button type="button" class="mini-btn" data-edit-id="' + escapeHtml(t.id) + '" title="Edit">✎</button>' +
-                '<button type="button" class="mini-btn danger" data-del-id="' + escapeHtml(t.id) + '" title="Delete">✕</button>' +
+                '<button type="button" class="mini-btn" data-edit-id="' + escapeHtml(t.id) + '" title="Edit">' + SVG_PENCIL + '</button>' +
+                '<button type="button" class="mini-btn danger" data-del-id="' + escapeHtml(t.id) + '" title="Delete">' + SVG_CLOSE + '</button>' +
               '</div>'
             );
           }).join('')
@@ -386,15 +381,16 @@
         return '<option value="' + escapeHtml(s) + '">' + escapeHtml(s) + '</option>';
       }).join('');
 
+      const mdy = Store.formatMDY(dateStr);
       els.modalRoot.innerHTML =
-        '<div class="modal-card" role="dialog" aria-modal="true" aria-label="' + escapeHtml(dateStr) + '">' +
+        '<div class="modal-card" role="dialog" aria-modal="true" aria-label="' + escapeHtml(mdy) + '">' +
           '<div class="modal-head">' +
-            '<h3 class="modal-title">' + escapeHtml(formatFriendlyDate(dateStr)) + ' · ' + escapeHtml(dateStr) + '</h3>' +
+            '<h3 class="modal-title">' + escapeHtml(mdy) + '</h3>' +
             '<button type="button" class="chip-btn" id="day-close">Done</button>' +
           '</div>' +
           '<div class="day-modal-list">' + rowsHtml + '</div>' +
           '<form id="day-add-form" class="day-add-form" autocomplete="off">' +
-            '<input type="text" id="day-add-input" class="ink-input" placeholder="Add to ' + escapeHtml(formatFriendlyDate(dateStr)) + '…" required />' +
+            '<input type="text" id="day-add-input" class="ink-input" placeholder="Add to ' + escapeHtml(mdy) + '…" required />' +
             '<select id="day-add-subj" class="ink-select">' + subjOpts + '</select>' +
             '<button type="submit" id="day-add-btn" class="btn-accent">Add</button>' +
           '</form>' +
@@ -450,7 +446,7 @@
           '<div class="class-row">' +
             '<span class="class-dot" style="background:' + col + '"></span>' +
             '<input type="text" class="ink-input class-name-input" data-orig-class="' + escapeHtml(s) + '" value="' + escapeHtml(s) + '" />' +
-            '<button type="button" class="mini-btn danger" data-del-class="' + escapeHtml(s) + '"' + (subjects.length <= 1 ? ' disabled' : '') + ' title="Remove class">✕</button>' +
+            '<button type="button" class="mini-btn danger" data-del-class="' + escapeHtml(s) + '"' + (subjects.length <= 1 ? ' disabled' : '') + ' title="Remove class">' + SVG_CLOSE + '</button>' +
           '</div>'
         );
       }).join('');
@@ -554,7 +550,11 @@
         '<div class="quick-row-meta" style="grid-template-columns:1fr 1fr">' +
           '<select id="ed-prio" class="ink-select">' + prioOpts + '</select>' +
           '<select id="ed-subj" class="ink-select">' + subjOpts + '</select>' +
-          '<input type="date" id="ed-date" class="ink-input" style="width:100%" value="' + escapeHtml(task.dueDate) + '" />' +
+          '<label class="date-pill" for="ed-date">' +
+            '<span id="ed-date-disp" class="date-pill-text">' + escapeHtml(Store.formatMDY(task.dueDate)) + '</span>' +
+            SVG_CAL +
+            '<input type="date" id="ed-date" class="date-native-overlay" value="' + escapeHtml(task.dueDate) + '" />' +
+          '</label>' +
           '<select id="ed-rep" class="ink-select">' + repOpts + '</select>' +
         '</div>' +
         '<textarea id="ed-notes" class="ink-textarea" rows="3" placeholder="Steps, pages, or notes…">' + escapeHtml(task.notes) + '</textarea>' +
@@ -564,12 +564,19 @@
       '</div>';
     els.modalRoot.classList.remove('hidden');
     els.modalRoot.querySelector('#ed-close').addEventListener('click', closeModal);
+    const edDate = els.modalRoot.querySelector('#ed-date');
+    const edDateDisp = els.modalRoot.querySelector('#ed-date-disp');
+    if (edDate && edDateDisp) {
+      edDate.addEventListener('change', function () {
+        edDateDisp.textContent = Store.formatMDY(edDate.value || task.dueDate);
+      });
+    }
     els.modalRoot.querySelector('#ed-save').addEventListener('click', function () {
       Store.updateTask(state, task.id, {
         title: els.modalRoot.querySelector('#ed-title').value,
         priority: Number(els.modalRoot.querySelector('#ed-prio').value),
         subject: els.modalRoot.querySelector('#ed-subj').value,
-        dueDate: els.modalRoot.querySelector('#ed-date').value,
+        dueDate: edDate.value,
         repeat: els.modalRoot.querySelector('#ed-rep').value,
         notes: els.modalRoot.querySelector('#ed-notes').value
       });
@@ -589,13 +596,13 @@
     const steps = [
       {
         title: '1. Add Assignments & Edit Classes',
-        body: 'Type your assignment, pick a priority (Urgent to Low), and tap ✎ next to your class anytime to customize your classes.',
+        body: 'Type your assignment, pick a priority, and tap the pencil next to your class anytime to customize your classes.',
         getTarget: function () { return els.quickAddForm; },
         before: function () { setView('planner'); }
       },
       {
-        title: '2. Scan Assignment Photos',
-        body: 'Tap the camera button to snap or upload a worksheet or board photo. It attaches the photo and extracts tasks for you.',
+        title: '2. Scan Photo or Upload PDF',
+        body: 'Tap Scan / PDF to upload a worksheet photo or PDF. It synthesizes the title and summarizes what the questions are about.',
         getTarget: function () { return els.openScanBtn; },
         before: function () { setView('planner'); }
       },
@@ -703,7 +710,6 @@
   }
 
   function renderAll() {
-    renderSummary();
     renderCalendar();
     renderChecklist();
   }
@@ -711,6 +717,9 @@
   function init() {
     renderSubjectSelect(els.qaSubject);
     els.qaDate.value = Store.todayStr();
+    syncQuickDateDisplay();
+    els.qaDate.addEventListener('change', syncQuickDateDisplay);
+    els.qaDate.addEventListener('input', syncQuickDateDisplay);
 
     document.querySelectorAll('.nav-tab, .mob-tab').forEach(function (btn) {
       btn.addEventListener('click', function () {
@@ -743,12 +752,13 @@
       e.preventDefault();
       const title = els.qaTitle.value.trim();
       if (!title) return;
+      const prioVal = els.qaPrioritySel.value === '' ? 3 : Number(els.qaPrioritySel.value);
       Store.addTask(state, {
         title: title,
         subject: els.qaSubject.value,
         dueDate: els.qaDate.value || Store.todayStr(),
         repeat: els.qaRepeat.value,
-        priority: Number(els.qaPrioritySel.value),
+        priority: prioVal,
         notes: els.qaNotes ? els.qaNotes.value.trim() : ''
       });
       els.qaTitle.value = '';
@@ -759,7 +769,7 @@
         els.qaMoreToggle.textContent = 'More ▾';
       }
       els.qaRepeat.value = 'none';
-      els.qaPrioritySel.value = '3';
+      els.qaPrioritySel.value = '';
       renderAll();
       showToast('Added');
     });
@@ -783,10 +793,6 @@
           showToast('Added ' + chosen.length + ' assignment(s)');
         }
       });
-    });
-
-    window.addEventListener('storage', function (e) {
-      if (e.key === 'sseuk-state-v1') syncSseukStats();
     });
 
     window.addEventListener('resize', function () {
