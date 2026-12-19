@@ -25,10 +25,13 @@
     quickAddForm: document.getElementById('quick-add-form'),
     qaTitle: document.getElementById('qa-title'),
     qaMoreToggle: document.getElementById('qa-more-toggle'),
+    qaMoreLabel: document.getElementById('qa-more-label'),
     qaMoreRow: document.getElementById('qa-more-row'),
     qaNotes: document.getElementById('qa-notes'),
     qaPrioritySel: document.getElementById('qa-priority-sel'),
+    qaPriorityDisplay: document.getElementById('qa-priority-display'),
     qaSubject: document.getElementById('qa-subject'),
+    qaSubjectDisplay: document.getElementById('qa-subject-display'),
     editClassesBtn: document.getElementById('edit-classes-btn'),
     qaDate: document.getElementById('qa-date'),
     qaDateDisplay: document.getElementById('qa-date-display'),
@@ -90,6 +93,17 @@
       '<circle cx="12.5" cy="8" r="1.2" fill="' + c + '"/></svg>';
   }
 
+  function syncQuickSelectDisplays() {
+    if (els.qaPrioritySel && els.qaPriorityDisplay) {
+      const opt = els.qaPrioritySel.options[els.qaPrioritySel.selectedIndex];
+      els.qaPriorityDisplay.textContent = opt ? opt.textContent.trim() : 'Priority';
+    }
+    if (els.qaSubject && els.qaSubjectDisplay) {
+      const opt = els.qaSubject.options[els.qaSubject.selectedIndex];
+      els.qaSubjectDisplay.textContent = opt ? opt.textContent.trim() : '';
+    }
+  }
+
   function renderSubjectSelect(selectEl, selectedValue) {
     if (!selectEl) return;
     const subjects = Store.getSubjects(state);
@@ -97,6 +111,7 @@
     selectEl.innerHTML = subjects.map(function (s) {
       return '<option value="' + escapeHtml(s) + '"' + (s === chosen ? ' selected' : '') + '>' + escapeHtml(s) + '</option>';
     }).join('');
+    if (selectEl === els.qaSubject) syncQuickSelectDisplays();
   }
 
   function syncQuickDateDisplay() {
@@ -718,8 +733,11 @@
     renderSubjectSelect(els.qaSubject);
     els.qaDate.value = Store.todayStr();
     syncQuickDateDisplay();
+    syncQuickSelectDisplays();
     els.qaDate.addEventListener('change', syncQuickDateDisplay);
     els.qaDate.addEventListener('input', syncQuickDateDisplay);
+    if (els.qaPrioritySel) els.qaPrioritySel.addEventListener('change', syncQuickSelectDisplays);
+    if (els.qaSubject) els.qaSubject.addEventListener('change', syncQuickSelectDisplays);
 
     document.querySelectorAll('.nav-tab, .mob-tab').forEach(function (btn) {
       btn.addEventListener('click', function () {
@@ -744,7 +762,7 @@
       els.qaMoreToggle.addEventListener('click', function () {
         const isHidden = els.qaMoreRow.classList.toggle('hidden');
         els.qaMoreToggle.setAttribute('aria-expanded', isHidden ? 'false' : 'true');
-        els.qaMoreToggle.textContent = isHidden ? 'More ▾' : 'Less ▴';
+        if (els.qaMoreLabel) els.qaMoreLabel.textContent = isHidden ? 'More' : 'Less';
       });
     }
 
@@ -766,10 +784,11 @@
       if (els.qaMoreRow) els.qaMoreRow.classList.add('hidden');
       if (els.qaMoreToggle) {
         els.qaMoreToggle.setAttribute('aria-expanded', 'false');
-        els.qaMoreToggle.textContent = 'More ▾';
+        if (els.qaMoreLabel) els.qaMoreLabel.textContent = 'More';
       }
       els.qaRepeat.value = 'none';
       els.qaPrioritySel.value = '';
+      syncQuickSelectDisplays();
       renderAll();
       showToast('Added');
     });

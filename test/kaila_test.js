@@ -105,11 +105,18 @@ const MINIMAL_PDF = Buffer.from(
       // Check Priority default label & MM/DD/YYYY date display
       const qaChecks = await page.evaluate(() => {
         const prioSel = document.getElementById('qa-priority-sel');
-        const prioText = prioSel.options[prioSel.selectedIndex].textContent.trim();
-        const dateDisp = document.getElementById('qa-date-display').textContent.trim();
-        const pRect = prioSel.getBoundingClientRect();
+        const prioText = document.getElementById('qa-priority-display').textContent.trim();
+        const prioDisp = document.getElementById('qa-priority-display').getBoundingClientRect();
+        const dateDispEl = document.getElementById('qa-date-display');
+        const dateDisp = dateDispEl.textContent.trim();
+        const dateDispRect = dateDispEl.getBoundingClientRect();
+        const subjDisp = document.getElementById('qa-subject-display').getBoundingClientRect();
+        const moreLbl = document.getElementById('qa-more-label').getBoundingClientRect();
+        const prioPill = prioSel.closest('.select-pill').getBoundingClientRect();
+        const prioIcon = prioSel.closest('.select-pill').querySelector('.pill-icon').getBoundingClientRect();
+        const dateIcon = document.querySelector('.date-pill .pill-icon').getBoundingClientRect();
         const sCombo = document.querySelector('.subj-combo').getBoundingClientRect();
-        const subjSel = document.getElementById('qa-subject').getBoundingClientRect();
+        const subjPill = document.querySelector('.subj-select-pill').getBoundingClientRect();
         const editBtn = document.getElementById('edit-classes-btn').getBoundingClientRect();
         const dPill = document.querySelector('.date-pill').getBoundingClientRect();
         const moreBtn = document.getElementById('qa-more-toggle').getBoundingClientRect();
@@ -117,11 +124,14 @@ const MINIMAL_PDF = Buffer.from(
           prioText,
           dateDisp,
           hOverflow: document.documentElement.scrollWidth > document.documentElement.clientWidth,
-          heights: [pRect.height, sCombo.height, dPill.height, moreBtn.height],
-          row1YDiff: Math.abs((pRect.top + pRect.height / 2) - (sCombo.top + sCombo.height / 2)),
+          heights: [prioPill.height, sCombo.height, dPill.height, moreBtn.height],
+          row1YDiff: Math.abs((prioPill.top + prioPill.height / 2) - (sCombo.top + sCombo.height / 2)),
           row2YDiff: Math.abs((dPill.top + dPill.height / 2) - (moreBtn.top + moreBtn.height / 2)),
-          subjWidth: subjSel.width,
-          subjOverlap: subjSel.right > editBtn.left + 0.5
+          leftColTextDiff: Math.abs(prioDisp.left - dateDispRect.left),
+          rightColTextDiff: Math.abs(subjDisp.left - moreLbl.left),
+          leftColIconDiff: Math.abs(prioIcon.right - dateIcon.right),
+          subjWidth: subjPill.width,
+          subjOverlap: subjPill.right > editBtn.left + 0.5
         };
       });
       assert(!qaChecks.hOverflow, `${vp.name}: horizontal overflow`);
@@ -130,6 +140,9 @@ const MINIMAL_PDF = Buffer.from(
       assert(Math.max(...qaChecks.heights) - Math.min(...qaChecks.heights) <= 0.5, `${vp.name}: Quick-Add heights unequal: ${qaChecks.heights}`);
       assert(qaChecks.row1YDiff <= 1, `${vp.name}: Quick-Add row 1 Y misaligned (${qaChecks.row1YDiff}px)`);
       assert(qaChecks.row2YDiff <= 1, `${vp.name}: Quick-Add row 2 Y misaligned (${qaChecks.row2YDiff}px)`);
+      assert(qaChecks.leftColTextDiff <= 0.5, `${vp.name}: Priority vs Date text left-edge misaligned (${qaChecks.leftColTextDiff}px)`);
+      assert(qaChecks.rightColTextDiff <= 0.5, `${vp.name}: Subject vs More text left-edge misaligned (${qaChecks.rightColTextDiff}px)`);
+      assert(qaChecks.leftColIconDiff <= 0.5, `${vp.name}: Priority chevron vs Date icon right-edge misaligned (${qaChecks.leftColIconDiff}px)`);
       assert(qaChecks.subjWidth >= 80, `${vp.name}: #qa-subject too narrow (${qaChecks.subjWidth}px)`);
       assert(!qaChecks.subjOverlap, `${vp.name}: #qa-subject overlaps #edit-classes-btn`);
 

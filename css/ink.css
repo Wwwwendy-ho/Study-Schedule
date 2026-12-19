@@ -254,16 +254,6 @@ button {
   overflow: hidden;
 }
 
-.subj-combo .ink-select {
-  flex: 1;
-  min-width: 0;
-  height: 34px;
-  line-height: 34px;
-  border-radius: 0;
-  padding: 0 8px 0 10px;
-  background-color: transparent;
-}
-
 .subj-edit-btn {
   flex-shrink: 0;
   width: 32px;
@@ -280,7 +270,9 @@ button {
 .prio-head-icon svg,
 .mini-btn svg,
 .icon-btn-sm svg,
-.date-pill svg {
+.date-pill svg,
+.select-pill svg,
+.qa-more-btn svg {
   display: block;
 }
 
@@ -289,14 +281,15 @@ button {
   background: rgba(230, 62, 128, 0.08);
 }
 
-.date-pill {
+.date-pill,
+.select-pill {
   position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 6px;
   height: 34px;
-  padding: 0 10px;
+  padding: 0 11px;
   border-radius: 11px;
   background: var(--surface-2);
   font-size: 12.5px;
@@ -307,18 +300,32 @@ button {
   min-width: 0;
 }
 
+.subj-select-pill {
+  flex: 1;
+  border-radius: 0;
+  background: transparent;
+  padding: 0 9px 0 11px;
+}
+
+.pill-text,
 .date-pill-text {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.date-pill svg {
+.pill-icon {
   flex-shrink: 0;
   color: var(--muted);
+  transition: transform 0.16s ease;
 }
 
-.date-native-overlay {
+.qa-more-btn[aria-expanded="true"] .pill-icon {
+  transform: rotate(180deg);
+}
+
+.date-native-overlay,
+.select-native-overlay {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -328,6 +335,7 @@ button {
   border: 0;
   margin: 0;
   padding: 0;
+  font-size: 16px;
 }
 
 .qa-more-row {
@@ -391,6 +399,8 @@ button {
 
 .quick-row-meta .chip-btn {
   border-radius: 11px;
+  padding: 0 11px;
+  justify-content: space-between;
 }
 
 .chip-btn.chip-accent,
@@ -1167,9 +1177,17 @@ button {
     height: 36px;
     line-height: 36px;
   }
-  .date-pill {
+  .date-pill,
+  .select-pill {
     height: 36px;
     font-size: 15px;
+    padding: 0 11px;
+  }
+  .subj-select-pill {
+    padding: 0 9px 0 11px;
+  }
+  .quick-row-meta .chip-btn {
+    padding: 0 11px;
   }
   .ink-input,
   .ink-select,
