@@ -88,18 +88,22 @@ const MINIMAL_PDF = Buffer.from(
       const tourCalTexts = await page.locator('.cal-day.is-today .cal-ev').allTextContents();
       assert(tourCalTexts.includes('English') && tourCalTexts.includes('History SAW'), `${vp.name}: Expected tutorial demo tasks on calendar, got ${tourCalTexts}`);
 
-      // Step through all 4 auto-launched tutorial steps & verify zero overflow
-      for (let s = 0; s < 4; s++) {
+      // Step through all 8 auto-launched tutorial steps (Planner + Sseuk) & verify zero overflow + spotlight
+      for (let s = 0; s < 8; s++) {
+        await page.waitForTimeout(80);
         const cardBounds = await page.evaluate(() => {
           const c = document.getElementById('tour-card');
           const r = c.getBoundingClientRect();
+          const sp = document.getElementById('tour-spot');
           return {
             left: r.left, right: r.right, top: r.top, bottom: r.bottom,
+            spotVisible: sp ? sp.style.display !== 'none' : false,
             vw: window.innerWidth, vh: window.innerHeight,
             docOverflow: document.documentElement.scrollWidth > document.documentElement.clientWidth
           };
         });
         assert(!cardBounds.docOverflow, `${vp.name} tour step ${s + 1}: horizontal overflow`);
+        assert(cardBounds.spotVisible, `${vp.name} tour step ${s + 1}: spotlight missing`);
         assert(cardBounds.left >= 0 && cardBounds.right <= cardBounds.vw + 1, `${vp.name} tour step ${s + 1}: clipped horizontally`);
         assert(cardBounds.top >= 0 && cardBounds.bottom <= cardBounds.vh + 1, `${vp.name} tour step ${s + 1}: clipped vertically`);
         await page.click('#tour-next');
@@ -153,6 +157,30 @@ const MINIMAL_PDF = Buffer.from(
       assert(qaChecks.leftColIconDiff <= 0.5, `${vp.name}: Priority chevron vs Date icon right-edge misaligned (${qaChecks.leftColIconDiff}px)`);
       assert(qaChecks.subjWidth >= 80, `${vp.name}: #qa-subject too narrow (${qaChecks.subjWidth}px)`);
       assert(!qaChecks.subjOverlap, `${vp.name}: #qa-subject overlaps #edit-classes-btn`);
+
+      // Test custom pink-and-white date picker by clicking the calendar SVG icon directly
+      await page.click('#qa-date-btn .pill-icon');
+      await page.waitForSelector('.dp-popover', { timeout: 3000 });
+      const dpCheck = await page.evaluate(() => {
+        const pop = document.querySelector('.dp-popover');
+        const sel = document.querySelector('.dp-day.is-selected');
+        return {
+          bg: getComputedStyle(pop).backgroundColor,
+          selBg: sel ? getComputedStyle(sel).backgroundColor : '',
+          overflowY: pop.scrollHeight > pop.clientHeight,
+          top: pop.getBoundingClientRect().top,
+          bottom: pop.getBoundingClientRect().bottom,
+          vh: window.innerHeight
+        };
+      });
+      assert(dpCheck.bg === 'rgb(255, 255, 255)', `${vp.name}: Date picker should be white card, got ${dpCheck.bg}`);
+      assert(dpCheck.selBg === 'rgb(230, 62, 128)', `${vp.name}: Date picker selected day should be pink, got ${dpCheck.selBg}`);
+      assert(!dpCheck.overflowY, `${vp.name}: Date picker has vertical overflow`);
+      assert(dpCheck.top >= 0 && dpCheck.bottom <= dpCheck.vh + 1, `${vp.name}: Date picker clipped vertically`);
+      await page.locator('.dp-quick-btn[data-dp-pick]').nth(1).click();
+      await page.waitForSelector('.dp-popover', { state: 'detached', timeout: 2000 });
+      const pickedDateDisp = await page.locator('#qa-date-display').textContent();
+      assert(/^\d{2}\/\d{2}\/\d{4}$/.test(pickedDateDisp.trim()), `${vp.name}: Expected MM/DD/YYYY after picking Tomorrow`);
 
       if (vp.width >= 900) {
         const desktopAlign = await page.evaluate(() => {
@@ -271,7 +299,45 @@ const MINIMAL_PDF = Buffer.from(
       for (const sid of ['math-mult-1x1', 'math-mult-2x1', 'math-addsub-2x1', 'math-addsub-2x2', 'math-inequalities']) {
         assert((await sseukFrame.locator(`[data-pick-stage="${sid}"]`).count()) === 1, `Missing math stage ${sid}`);
       }
+      await sseukFrame.locator('#sheet-close').click();
 
+      // Test single-tap Review queue & double-tap clear on #rail-soon
+      await sseukFrame.locator('#rail-soon').click();
+      await page.waitForTimeout(320);
+      const queuedLbl = await sseukFrame.locator('#rail-soon-count').textContent();
+      assert(queuedLbl.trim() === 'Queued', `Expected 'Queued' after single tap, got '${queuedLbl}'`);
+      await sseukFrame.locator('#rail-soon').dblclick();
+      await page.waitForTimeout(120);
+      const clearedLbl = await sseukFrame.locator('#rail-soon-count').textContent();
+      assert(clearedLbl.trim() === 'Review', `Expected 'Review' after double-tap clear, got '${clearedLbl}'`);
+
+      await ctx.close();
+    }
+
+    // Mobile iPhone XS Sseuk iframe sizing + canvas match check
+    {
+      const ctx = await browser.newContext({ viewport: { width: 375, height: 812 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true });
+      const page = await ctx.newPage();
+      page.on('pageerror', (e) => errors.push(`iphone-sseuk pageerror: ${e.stack || e.message}`));
+      await page.addInitScript(() => {
+        localStorage.setItem('kaila-planner-v1', JSON.stringify({ version: 2, tourDone: true, seedsCleared: true, verifierCleaned: true, tasks: [] }));
+        localStorage.setItem('sseuk-state-v1', JSON.stringify({ version: 1, onboarded: true, tier: 'complete_beginner', stageId: 'cb-vowels', mode: 'scroll', theme: 'sakura-dyn', blossomDefaulted: true, muted: true, cards: {}, reviewSoon: {} }));
+      });
+      await page.goto(baseUrl, { waitUntil: 'networkidle' });
+      await page.click('.mob-tab[data-view="sseuk"]');
+      await page.waitForTimeout(300);
+      const mobSseuk = await page.evaluate(() => {
+        const fr = document.getElementById('sseuk-frame');
+        const c = fr && fr.contentDocument ? fr.contentDocument.getElementById('scene-canvas') : null;
+        return {
+          bodySseukActive: document.body.classList.contains('sseuk-active'),
+          frameH: fr ? Math.round(fr.getBoundingClientRect().height) : 0,
+          winH: fr && fr.contentWindow ? fr.contentWindow.innerHeight : 0,
+          canvasStyleH: c ? parseInt(c.style.height, 10) : 0
+        };
+      });
+      assert(mobSseuk.bodySseukActive, 'Expected body.sseuk-active on mobile Sseuk tab');
+      assert(Math.abs(mobSseuk.canvasStyleH - mobSseuk.winH) <= 2, `Canvas height (${mobSseuk.canvasStyleH}) must match iframe height (${mobSseuk.winH})`);
       await ctx.close();
     }
 

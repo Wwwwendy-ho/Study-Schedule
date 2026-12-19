@@ -11,7 +11,7 @@
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icons/icon-180.png?v=9" />
   <link rel="icon" type="image/svg+xml" href="./icons/cat-icon.svg?v=9" />
-  <link rel="stylesheet" href="./css/ink.css?v=13" />
+  <link rel="stylesheet" href="./css/ink.css?v=14" />
 </head>
 <body>
   <div id="kaila-app" class="kaila-app">
@@ -71,16 +71,16 @@
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>
               </button>
             </div>
-            <label class="date-pill" for="qa-date" title="Pick due date">
+            <button type="button" id="qa-date-btn" class="date-pill" aria-label="Pick due date" title="Pick due date">
               <span id="qa-date-display" class="pill-text">12/18/2026</span>
               <svg class="pill-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-              <input type="date" id="qa-date" class="date-native-overlay" aria-label="Due date" />
-            </label>
+            </button>
             <button type="button" id="qa-more-toggle" class="chip-btn qa-more-btn" aria-expanded="false">
               <span id="qa-more-label" class="pill-text">More</span>
               <svg id="qa-more-icon" class="pill-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
             </button>
           </div>
+          <input type="hidden" id="qa-date" />
           <div id="qa-more-row" class="qa-more-row hidden">
             <select id="qa-repeat" class="ink-select" aria-label="Repeat">
               <option value="none">Once</option>
@@ -151,7 +151,7 @@
   </div>
 
   <script src="./js/store.js?v=10"></script>
-  <script src="./js/scanner.js?v=10"></script>
-  <script src="./js/app.js?v=11"></script>
+  <script src="./js/scanner.js?v=11"></script>
+  <script src="./js/app.js?v=12"></script>
 </body>
 </html>

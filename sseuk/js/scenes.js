@@ -22,6 +22,9 @@
   let pulseEnergy = 0;
   let state = {};
   let resizeTimer = 0;
+  let hostActive = (global.innerWidth > 0 && global.innerHeight > 0);
+  let scrolling = false;
+  let scrollParity = 0;
 
   // Cache prefers-reduced-motion once via MediaQueryList listener (never poll in tick)
   const motionQuery = global.matchMedia ? global.matchMedia('(prefers-reduced-motion: reduce)') : null;
@@ -76,9 +79,11 @@
       if (canvas) ctx = canvas.getContext('2d');
     }
     if (!canvas || !ctx) return false;
-    const cw = global.innerWidth || 375;
-    const ch = global.innerHeight || 812;
-    const targetDpr = (cw * ch > 600000)
+    const cw = global.innerWidth || 0;
+    const ch = global.innerHeight || 0;
+    if (!cw || !ch) return false;
+    const inIframe = global.parent && global.parent !== global;
+    const targetDpr = (inIframe || cw * ch > 600000)
       ? Math.min(global.devicePixelRatio || 1, 1.5)
       : Math.min(global.devicePixelRatio || 1, 2);
     const bw = Math.round(cw * targetDpr);
@@ -3393,16 +3398,24 @@
   };
 
   function initSceneData() {
-    if (!ensureCanvas()) return;
+    if (!ensureCanvas()) return false;
     const entry = SCENE_REGISTRY[activeScene];
     if (entry) entry[0]();
+    return Boolean(entry);
   }
 
   function tick(ts) {
     const entry = SCENE_REGISTRY[activeScene];
-    if (!entry || document.hidden || reducedMotion) {
+    if (!entry || document.hidden || reducedMotion || !hostActive || !global.innerWidth || !global.innerHeight) {
       rafId = 0;
       return;
+    }
+    if (scrolling) {
+      scrollParity ^= 1;
+      if (scrollParity) {
+        rafId = global.requestAnimationFrame(tick);
+        return;
+      }
     }
     if (!lastTs) lastTs = ts;
     const rawDt = Math.min(0.05, Math.max(0.001, (ts - lastTs) / 1000));
@@ -3423,9 +3436,10 @@
 
   function startLoop() {
     if (rafId) global.cancelAnimationFrame(rafId);
+    rafId = 0;
     lastTs = 0;
     smoothDt = 0;
-    if (activeScene && isDynamic(activeScene) && !reducedMotion) {
+    if (activeScene && isDynamic(activeScene) && !reducedMotion && hostActive && global.innerWidth > 0 && global.innerHeight > 0) {
       rafId = global.requestAnimationFrame(tick);
     }
   }
@@ -3442,8 +3456,7 @@
       if (ensureCanvas()) ctx.clearRect(0, 0, w, h);
       return;
     }
-    initSceneData();
-    if (ctx) {
+    if (initSceneData() && ctx) {
       ctx.globalAlpha = 1;
       ctx.clearRect(0, 0, w, h);
       entry[1](0.016);
@@ -3456,11 +3469,34 @@
     if (!activeScene || !isDynamic(activeScene)) return;
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(function () {
-      const cw = global.innerWidth || 375;
-      const ch = global.innerHeight || 812;
-      if (Math.abs(cw - w) < 2 && Math.abs(ch - h) < 90) return;
+      const cw = global.innerWidth || 0;
+      const ch = global.innerHeight || 0;
+      if (!cw || !ch) return;
+      if (Math.abs(cw - w) < 2 && Math.abs(ch - h) < 16) return;
       initSceneData();
+      if (hostActive && !rafId) startLoop();
     }, 150);
+  });
+
+  global.addEventListener('message', function (ev) {
+    if (!ev || !ev.data || ev.data.type !== 'kaila-sseuk-active') return;
+    hostActive = Boolean(ev.data.active);
+    if (!hostActive) {
+      if (rafId) {
+        global.cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+      scrolling = false;
+      return;
+    }
+    if (activeScene && isDynamic(activeScene)) {
+      const cw = global.innerWidth || 0;
+      const ch = global.innerHeight || 0;
+      if (cw > 0 && ch > 0 && (!w || !h || Math.abs(cw - w) >= 2 || Math.abs(ch - h) >= 16)) {
+        initSceneData();
+      }
+      startLoop();
+    }
   });
 
   document.addEventListener('visibilitychange', function () {
@@ -3499,6 +3535,7 @@
     DYNAMIC_SCENES: DYNAMIC_SCENES,
     isDynamic: isDynamic,
     setTheme: setTheme,
+    setScrolling: function (v) { scrolling = Boolean(v); },
     pulse: pulse,
     getActiveScene: function () { return activeScene; }
   };

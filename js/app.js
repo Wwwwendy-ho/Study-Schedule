@@ -18,6 +18,7 @@
   const els = {
     plannerWorkspace: document.getElementById('planner-workspace'),
     sseukWorkspace: document.getElementById('sseuk-workspace'),
+    sseukFrame: document.getElementById('sseuk-frame'),
     calMonthLabel: document.getElementById('cal-month-label'),
     calGrid: document.getElementById('cal-grid'),
     calPrevBtn: document.getElementById('cal-prev-btn'),
@@ -33,6 +34,7 @@
     qaSubject: document.getElementById('qa-subject'),
     qaSubjectDisplay: document.getElementById('qa-subject-display'),
     editClassesBtn: document.getElementById('edit-classes-btn'),
+    qaDateBtn: document.getElementById('qa-date-btn'),
     qaDate: document.getElementById('qa-date'),
     qaDateDisplay: document.getElementById('qa-date-display'),
     qaRepeat: document.getElementById('qa-repeat'),
@@ -127,7 +129,17 @@
     return Store.formatMDY(dateStr);
   }
 
+  let currentView = 'planner';
+
+  function postSseukActive(active) {
+    if (!els.sseukFrame || !els.sseukFrame.contentWindow) return;
+    try {
+      els.sseukFrame.contentWindow.postMessage({ type: 'kaila-sseuk-active', active: Boolean(active) }, '*');
+    } catch (_) {}
+  }
+
   function setView(view) {
+    currentView = view;
     document.querySelectorAll('.nav-tab, .mob-tab').forEach(function (btn) {
       btn.classList.toggle('active', btn.getAttribute('data-view') === view);
     });
@@ -135,15 +147,142 @@
     if (view === 'sseuk') {
       els.plannerWorkspace.classList.add('hidden');
       els.sseukWorkspace.classList.remove('hidden');
+      document.documentElement.classList.add('sseuk-active');
+      document.body.classList.add('sseuk-active');
       document.body.classList.add('mobile-sseuk-active');
+      postSseukActive(true);
     } else {
       els.sseukWorkspace.classList.add('hidden');
       els.plannerWorkspace.classList.remove('hidden');
+      document.documentElement.classList.remove('sseuk-active');
+      document.body.classList.remove('sseuk-active');
       document.body.classList.remove('mobile-sseuk-active');
+      postSseukActive(false);
       els.plannerWorkspace.classList.toggle('mob-calendar', view === 'calendar');
       els.plannerWorkspace.classList.toggle('mob-checklist', view === 'planner');
     }
   }
+
+  let activeDpBackdrop = null;
+  let activeDpKeyHandler = null;
+
+  function closePinkDatePicker() {
+    if (activeDpKeyHandler) {
+      document.removeEventListener('keydown', activeDpKeyHandler);
+      activeDpKeyHandler = null;
+    }
+    if (activeDpBackdrop) {
+      activeDpBackdrop.remove();
+      activeDpBackdrop = null;
+    }
+  }
+
+  function openPinkDatePicker(anchorEl, initialIso, onPick) {
+    closePinkDatePicker();
+    const td = Store.todayStr();
+    const selectedIso = /^\d{4}-\d{2}-\d{2}$/.test(initialIso || '') ? initialIso : td;
+    let pickerDate = Store.parseDate(selectedIso);
+
+    const backdrop = document.createElement('div');
+    backdrop.className = 'dp-backdrop';
+    backdrop.innerHTML = '<div class="dp-popover" role="dialog" aria-modal="true" aria-label="Choose due date"></div>';
+    document.body.appendChild(backdrop);
+    activeDpBackdrop = backdrop;
+
+    const pop = backdrop.querySelector('.dp-popover');
+
+    function positionPopover() {
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const w = pop.offsetWidth || 296;
+      const h = pop.offsetHeight || 310;
+      if (anchorEl && vw >= 640) {
+        const r = anchorEl.getBoundingClientRect();
+        let top = r.bottom + 8;
+        if (top + h > vh - 12) top = Math.max(12, r.top - h - 8);
+        const left = Math.max(12, Math.min(vw - w - 12, r.left));
+        pop.style.top = top + 'px';
+        pop.style.left = left + 'px';
+        pop.style.transform = '';
+      } else {
+        pop.style.top = '50%';
+        pop.style.left = '50%';
+        pop.style.transform = 'translate(-50%, -50%)';
+      }
+    }
+
+    function renderGrid() {
+      const yr = pickerDate.getFullYear();
+      const mo = pickerDate.getMonth();
+      const monthName = new Date(yr, mo, 1).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+      const startOffset = new Date(yr, mo, 1).getDay();
+      const gridStart = new Date(yr, mo, 1 - startOffset);
+
+      let daysHtml = '';
+      for (let i = 0; i < 42; i++) {
+        const cellDate = new Date(gridStart.getFullYear(), gridStart.getMonth(), gridStart.getDate() + i);
+        const iso = Store.formatDate(cellDate);
+        const cls = ['dp-day'];
+        if (cellDate.getMonth() !== mo) cls.push('is-out');
+        if (iso === td) cls.push('is-today');
+        if (iso === selectedIso) cls.push('is-selected');
+        daysHtml += '<button type="button" class="' + cls.join(' ') + '" data-dp-iso="' + iso + '">' + cellDate.getDate() + '</button>';
+      }
+
+      pop.innerHTML =
+        '<div class="dp-head">' +
+          '<button type="button" class="dp-nav-btn" id="dp-prev" aria-label="Previous month">' +
+            '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>' +
+          '</button>' +
+          '<span class="dp-month">' + escapeHtml(monthName) + '</span>' +
+          '<button type="button" class="dp-nav-btn" id="dp-next" aria-label="Next month">' +
+            '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>' +
+          '</button>' +
+        '</div>' +
+        '<div class="dp-weekdays" aria-hidden="true"><span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span></div>' +
+        '<div class="dp-grid">' + daysHtml + '</div>' +
+        '<div class="dp-footer">' +
+          '<div class="dp-quick-group">' +
+            '<button type="button" class="dp-quick-btn" data-dp-pick="' + td + '">Today</button>' +
+            '<button type="button" class="dp-quick-btn" data-dp-pick="' + Store.addDays(td, 1) + '">Tomorrow</button>' +
+          '</div>' +
+          '<button type="button" class="dp-quick-btn" id="dp-close">Close</button>' +
+        '</div>';
+
+      pop.querySelector('#dp-prev').addEventListener('click', function () {
+        pickerDate = new Date(yr, mo - 1, 1);
+        renderGrid();
+      });
+      pop.querySelector('#dp-next').addEventListener('click', function () {
+        pickerDate = new Date(yr, mo + 1, 1);
+        renderGrid();
+      });
+      pop.querySelector('#dp-close').addEventListener('click', closePinkDatePicker);
+      pop.querySelectorAll('[data-dp-iso], [data-dp-pick]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const iso = btn.getAttribute('data-dp-iso') || btn.getAttribute('data-dp-pick');
+          closePinkDatePicker();
+          if (typeof onPick === 'function' && iso) onPick(iso);
+        });
+      });
+
+      positionPopover();
+    }
+
+    backdrop.addEventListener('click', function (e) {
+      if (e.target === backdrop) closePinkDatePicker();
+    });
+    activeDpKeyHandler = function (e) {
+      if (e.key === 'Escape') closePinkDatePicker();
+    };
+    document.addEventListener('keydown', activeDpKeyHandler);
+    renderGrid();
+  }
+
+  window.KailaDatePicker = {
+    open: openPinkDatePicker,
+    close: closePinkDatePicker
+  };
 
   function renderCalendar() {
     const yr = viewDate.getFullYear();
@@ -565,11 +704,11 @@
         '<div class="quick-row-meta" style="grid-template-columns:1fr 1fr">' +
           '<select id="ed-prio" class="ink-select">' + prioOpts + '</select>' +
           '<select id="ed-subj" class="ink-select">' + subjOpts + '</select>' +
-          '<label class="date-pill" for="ed-date">' +
+          '<button type="button" id="ed-date-btn" class="date-pill" aria-label="Pick due date">' +
             '<span id="ed-date-disp" class="date-pill-text">' + escapeHtml(Store.formatMDY(task.dueDate)) + '</span>' +
-            SVG_CAL +
-            '<input type="date" id="ed-date" class="date-native-overlay" value="' + escapeHtml(task.dueDate) + '" />' +
-          '</label>' +
+            '<svg class="pill-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>' +
+          '</button>' +
+          '<input type="hidden" id="ed-date" value="' + escapeHtml(task.dueDate) + '" />' +
           '<select id="ed-rep" class="ink-select">' + repOpts + '</select>' +
         '</div>' +
         '<textarea id="ed-notes" class="ink-textarea" rows="3" placeholder="Steps, pages, or notes…">' + escapeHtml(task.notes) + '</textarea>' +
@@ -580,10 +719,14 @@
     els.modalRoot.classList.remove('hidden');
     els.modalRoot.querySelector('#ed-close').addEventListener('click', closeModal);
     const edDate = els.modalRoot.querySelector('#ed-date');
+    const edDateBtn = els.modalRoot.querySelector('#ed-date-btn');
     const edDateDisp = els.modalRoot.querySelector('#ed-date-disp');
-    if (edDate && edDateDisp) {
-      edDate.addEventListener('change', function () {
-        edDateDisp.textContent = Store.formatMDY(edDate.value || task.dueDate);
+    if (edDate && edDateBtn && edDateDisp) {
+      edDateBtn.addEventListener('click', function () {
+        openPinkDatePicker(edDateBtn, edDate.value || task.dueDate, function (iso) {
+          edDate.value = iso;
+          edDateDisp.textContent = Store.formatMDY(iso);
+        });
       });
     }
     els.modalRoot.querySelector('#ed-save').addEventListener('click', function () {
@@ -638,17 +781,53 @@
       renderAll();
     }
 
+    function setSseukOnboardingHidden(hide) {
+      try {
+        const fr = els.sseukFrame;
+        if (!fr || !fr.contentDocument) return;
+        const mr = fr.contentDocument.getElementById('modal-root');
+        if (!mr) return;
+        mr.style.visibility = hide ? 'hidden' : '';
+        mr.style.pointerEvents = hide ? 'none' : '';
+      } catch (_) {}
+    }
+
+    function getFrameRect(selectors) {
+      try {
+        const fr = els.sseukFrame;
+        if (!fr || !fr.contentDocument) return null;
+        const frRect = fr.getBoundingClientRect();
+        if (!frRect.width || !frRect.height) return null;
+        const list = Array.isArray(selectors) ? selectors : [selectors];
+        let minL = Infinity, minT = Infinity, maxR = -Infinity, maxB = -Infinity;
+        list.forEach(function (sel) {
+          const el = fr.contentDocument.querySelector(sel);
+          if (!el) return;
+          const r = el.getBoundingClientRect();
+          if (r.width === 0 && r.height === 0) return;
+          minL = Math.min(minL, frRect.left + r.left);
+          minT = Math.min(minT, frRect.top + r.top);
+          maxR = Math.max(maxR, frRect.left + r.right);
+          maxB = Math.max(maxB, frRect.top + r.bottom);
+        });
+        if (!isFinite(minL)) return null;
+        return { left: minL, top: minT, right: maxR, bottom: maxB, width: maxR - minL, height: maxB - minT };
+      } catch (_) {
+        return null;
+      }
+    }
+
     const isMobile = window.innerWidth < 900;
     const steps = [
       {
         title: '1. Add Assignments & Edit Classes',
-        body: 'Type your assignment, pick a priority, and tap the pencil next to your class anytime to customize your classes.',
+        body: 'Type homework, pick Priority, Class (tap the pencil to edit classes), Date (pink calendar), and More for notes.',
         getTarget: function () { return els.quickAddForm; },
-        before: function () { setView('planner'); }
+        before: function () { setSseukOnboardingHidden(false); setView('planner'); }
       },
       {
         title: '2. Scan Photo or Upload PDF',
-        body: 'Tap Scan / PDF to upload a worksheet photo or PDF. It synthesizes the title and summarizes what the questions are about.',
+        body: 'Tap Scan / PDF to upload a worksheet photo or PDF. It pulls out the title and summarizes what the questions are about.',
         getTarget: function () { return els.openScanBtn; },
         before: function () { setView('planner'); }
       },
@@ -661,12 +840,36 @@
         before: function () { setView(isMobile ? 'calendar' : 'planner'); }
       },
       {
-        title: '4. Sseuk Korean + Math',
-        body: 'Tap Sseuk for quick Korean and Math flashcards (1-digit & 2-digit multiplication, addition/subtraction, and inequalities).',
-        getTarget: function () {
-          return isMobile ? document.querySelector('.mob-tab[data-view="sseuk"]') : document.querySelector('.nav-tab[data-view="sseuk"]');
-        },
-        before: function () { setView('planner'); }
+        title: '4. Sseuk: Korean & Math Decks',
+        body: 'Tap the stage pill to switch between Korean stages, Math decks (multiplication, add/sub, inequalities), custom decks, and Library.',
+        getRect: function () { return getFrameRect('#stage-pill'); },
+        before: function () { setView('sseuk'); setSseukOnboardingHidden(true); }
+      },
+      {
+        title: '5. Scroll, Anki, Sound & Stats',
+        body: 'Switch between Scroll (swipe cards, tap to reveal) and Anki (4-button review), mute/unmute audio, or open Stats.',
+        getRect: function () { return getFrameRect(['.mode-tabs', '.top-actions']); },
+        before: function () { setView('sseuk'); setSseukOnboardingHidden(true); }
+      },
+      {
+        title: '6. Tricky & Notes Buttons',
+        body: 'Tap the Heart (Tricky) to see a hard card sooner, or Notes for Hangul syllable breakdowns and step-by-step math tips.',
+        side: 'left',
+        getRect: function () { return getFrameRect(['#rail-like', '#rail-breakdown']); },
+        before: function () { setView('sseuk'); setSseukOnboardingHidden(true); }
+      },
+      {
+        title: '7. Review, Drill & Themes',
+        body: 'Tap Review once to queue a card (double-tap to clear the counter), Drill for quick quizzes, or Themes to change the background.',
+        side: 'left',
+        getRect: function () { return getFrameRect(['#rail-soon', '#rail-drill', '#rail-theme']); },
+        before: function () { setView('sseuk'); setSseukOnboardingHidden(true); }
+      },
+      {
+        title: '8. Stage Info & Audio',
+        body: 'See your current deck and card number at the bottom, and tap the audio bar anytime to hear Korean pronunciation.',
+        getRect: function () { return getFrameRect('.bottom-caption'); },
+        before: function () { setView('sseuk'); setSseukOnboardingHidden(true); }
       }
     ];
 
@@ -699,6 +902,7 @@
     const nextBtn = overlay.querySelector('#tour-next');
 
     function finishTour() {
+      setSseukOnboardingHidden(false);
       state.tasks = state.tasks.filter(function (t) {
         return String(t.id || '').indexOf('__tour-') !== 0;
       });
@@ -709,6 +913,44 @@
       renderAll();
     }
 
+    function applyStepLayout(s) {
+      const target = s.getTarget ? s.getTarget() : null;
+      const rect = s.getRect ? s.getRect() : (target ? target.getBoundingClientRect() : null);
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      if (rect && (rect.width > 0 || rect.height > 0)) {
+        const pad = 6;
+        spot.style.display = 'block';
+        spot.style.left = Math.max(4, rect.left - pad) + 'px';
+        spot.style.top = Math.max(4, rect.top - pad) + 'px';
+        spot.style.width = Math.min(vw - 8, rect.width + pad * 2) + 'px';
+        spot.style.height = Math.min(vh - 8, rect.height + pad * 2) + 'px';
+
+        card.style.transform = '';
+        const cardH = card.offsetHeight || 190;
+        const cardW = card.offsetWidth || 320;
+        if (s.side === 'left' || rect.left > vw * 0.62) {
+          const left = Math.max(12, Math.min(vw - cardW - 12, rect.left - cardW - 14));
+          const top = Math.max(12, Math.min(vh - cardH - 12, rect.top + (rect.height - cardH) / 2));
+          card.style.top = top + 'px';
+          card.style.left = left + 'px';
+        } else {
+          let top = rect.bottom + 14;
+          if (top + cardH > vh - 14) {
+            top = Math.max(12, rect.top - cardH - 14);
+          }
+          const left = Math.max(12, Math.min(vw - cardW - 12, rect.left));
+          card.style.top = top + 'px';
+          card.style.left = left + 'px';
+        }
+      } else {
+        spot.style.display = 'none';
+        card.style.top = '50%';
+        card.style.left = '50%';
+        card.style.transform = 'translate(-50%, -50%)';
+      }
+    }
+
     function positionStep() {
       const s = steps[idx];
       if (s.before) s.before();
@@ -717,33 +959,9 @@
       bodyEl.textContent = s.body;
       prevBtn.style.visibility = idx === 0 ? 'hidden' : 'visible';
       nextBtn.textContent = idx === steps.length - 1 ? 'Done' : 'Next';
-
-      const target = s.getTarget ? s.getTarget() : null;
-      const vw = window.innerWidth;
-      const vh = window.innerHeight;
-      if (target) {
-        const rect = target.getBoundingClientRect();
-        const pad = 6;
-        spot.style.display = 'block';
-        spot.style.left = Math.max(4, rect.left - pad) + 'px';
-        spot.style.top = Math.max(4, rect.top - pad) + 'px';
-        spot.style.width = Math.min(vw - 8, rect.width + pad * 2) + 'px';
-        spot.style.height = Math.min(vh - 8, rect.height + pad * 2) + 'px';
-
-        const cardH = card.offsetHeight || 190;
-        const cardW = card.offsetWidth || 320;
-        let top = rect.bottom + 14;
-        if (top + cardH > vh - 14) {
-          top = Math.max(12, rect.top - cardH - 14);
-        }
-        const left = Math.max(12, Math.min(vw - cardW - 12, rect.left));
-        card.style.top = top + 'px';
-        card.style.left = left + 'px';
-      } else {
-        spot.style.display = 'none';
-        card.style.top = '50%';
-        card.style.left = '50%';
-        card.style.transform = 'translate(-50%, -50%)';
+      applyStepLayout(s);
+      if (s.getRect && window.requestAnimationFrame) {
+        window.requestAnimationFrame(function () { applyStepLayout(s); });
       }
     }
 
@@ -769,8 +987,19 @@
     els.qaDate.value = Store.todayStr();
     syncQuickDateDisplay();
     syncQuickSelectDisplays();
-    els.qaDate.addEventListener('change', syncQuickDateDisplay);
-    els.qaDate.addEventListener('input', syncQuickDateDisplay);
+    if (els.qaDateBtn) {
+      els.qaDateBtn.addEventListener('click', function () {
+        openPinkDatePicker(els.qaDateBtn, els.qaDate.value || Store.todayStr(), function (iso) {
+          els.qaDate.value = iso;
+          syncQuickDateDisplay();
+        });
+      });
+    }
+    if (els.sseukFrame) {
+      els.sseukFrame.addEventListener('load', function () {
+        postSseukActive(currentView === 'sseuk');
+      });
+    }
     if (els.qaPrioritySel) els.qaPrioritySel.addEventListener('change', syncQuickSelectDisplays);
     if (els.qaSubject) els.qaSubject.addEventListener('change', syncQuickSelectDisplays);
 

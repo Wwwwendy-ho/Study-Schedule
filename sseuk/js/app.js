@@ -3551,8 +3551,28 @@
       openBreakdownSheet();
     });
 
+    let soonTapTimer = null;
     els.railSoon.addEventListener('click', function () {
-      toggleReviewSoon(currentCard());
+      if (soonTapTimer) {
+        clearTimeout(soonTapTimer);
+        soonTapTimer = null;
+        state.reviewSoon = {};
+        const wasSoonMode = drillSoonMode;
+        drillSoonMode = false;
+        F.saveState(state);
+        F.playChime('tap', state.muted);
+        if (wasSoonMode) {
+          refreshCurrentMode();
+        } else {
+          updateChrome();
+        }
+        showToast('Review queue cleared');
+        return;
+      }
+      soonTapTimer = setTimeout(function () {
+        soonTapTimer = null;
+        toggleReviewSoon(currentCard());
+      }, 260);
     });
 
     if (els.railDrill) {
@@ -3586,38 +3606,49 @@
 
     let scrollTimer = null;
     let autoplayTimer = null;
-    els.feed.addEventListener('scroll', function () {
-      cancelAutoAdvance();
-      clearTimeout(autoplayTimer);
+    let saveStateTimer = null;
+
+    function scheduleSaveState() {
+      clearTimeout(saveStateTimer);
+      saveStateTimer = setTimeout(function () {
+        F.saveState(state);
+      }, 40);
+    }
+
+    function onFeedSettled() {
       clearTimeout(scrollTimer);
-      scrollTimer = setTimeout(function () {
-        const h = els.feed.clientHeight || 1;
-        const nextIdx = Math.max(0, Math.min(feedItems.length - 1, Math.round(els.feed.scrollTop / h)));
-        if (nextIdx > activeSlideIdx) {
-          const dwellMs = getActiveDwellMs();
-          F.playChime('tick', state.muted);
-          const prevItem = feedItems[activeSlideIdx];
-          if (prevItem && prevItem.type === 'card') {
-            const cId = prevItem.card.id;
-            recentCardIds.push(cId);
-            if (recentCardIds.length > 10) recentCardIds.shift();
+      scrollTimer = null;
+      if (global.SseukScenes && global.SseukScenes.setScrolling) {
+        global.SseukScenes.setScrolling(false);
+      }
+      const h = els.feed.clientHeight || 1;
+      const nextIdx = Math.max(0, Math.min(feedItems.length - 1, Math.round(els.feed.scrollTop / h)));
+      if (nextIdx > activeSlideIdx) {
+        const dwellMs = getActiveDwellMs();
+        F.playChime('tick', state.muted);
+        const prevItem = feedItems[activeSlideIdx];
+        if (prevItem && prevItem.type === 'card') {
+          const cId = prevItem.card.id;
+          recentCardIds.push(cId);
+          if (recentCardIds.length > 10) recentCardIds.shift();
 
-            const prevRec = state.cards[cId] || {};
-            const isSkim = dwellMs < 450 && !prevItem.revealed && slideReplays === 0;
-            const struggled = (prevItem.revealed && slideReplays >= 2) || (prevItem.revealed && dwellMs > 4500) || dwellMs > 7000;
+          const prevRec = state.cards[cId] || {};
+          const isSkim = dwellMs < 450 && !prevItem.revealed && slideReplays === 0;
+          const struggled = (prevItem.revealed && slideReplays >= 2) || (prevItem.revealed && dwellMs > 4500) || dwellMs > 7000;
 
-            if (!isSkim) {
-              if (struggled) {
-                comboCount = 0;
-                const nextRec = F.gradeCardFSRS6(prevRec, 'hard', Date.now());
-                const rescueRem = (nextRec.lapses || 0) >= 4 ? 2 : (prevRec.rescueRemaining || 0);
-                state.cards[cId] = Object.assign({}, prevRec, nextRec, { rescueRemaining: rescueRem });
-                if (recentMissedIds.indexOf(cId) === -1) recentMissedIds.unshift(cId);
-                if (recentMissedIds.length > 6) recentMissedIds.length = 6;
-                queueIntraSessionCard(cId, 0);
-                logReview(prevItem.card, 'hard');
-                if (!getActiveCustomDeck()) {
-                  const deckPool = getActiveDeckCards();
+          if (!isSkim) {
+            if (struggled) {
+              comboCount = 0;
+              const nextRec = F.gradeCardFSRS6(prevRec, 'hard', Date.now());
+              const rescueRem = (nextRec.lapses || 0) >= 4 ? 2 : (prevRec.rescueRemaining || 0);
+              state.cards[cId] = Object.assign({}, prevRec, nextRec, { rescueRemaining: rescueRem });
+              if (recentMissedIds.indexOf(cId) === -1) recentMissedIds.unshift(cId);
+              if (recentMissedIds.length > 6) recentMissedIds.length = 6;
+              queueIntraSessionCard(cId, 0);
+              logReview(prevItem.card, 'hard');
+              if (!getActiveCustomDeck()) {
+                const deckPool = getActiveDeckCards();
+                setTimeout(function () {
                   insertUpcomingSlide(3, pickListenChallenge(prevItem.card, deckPool));
                   const confPair = C.getConfusionForCard(cId);
                   if (confPair) {
@@ -3626,46 +3657,69 @@
                     curConf.misses += 1;
                     state.confusions[confPair.key] = curConf;
                     insertUpcomingSlide(4, { type: 'poll', poll: confPair, confusionKey: confPair.key, answered: null });
+                    scheduleSaveState();
                   }
-                }
-              } else {
-                // Passive attentive scroll caps implicit rating at 'good' (never auto-'easy')
-                const nextRec = F.gradeCardFSRS6(prevRec, 'good', Date.now());
-                comboCount += 1;
-                const readStr = (prevRec.readStrength || 0) + 1;
-                state.cards[cId] = Object.assign({}, prevRec, nextRec, { readStrength: readStr });
-                if (sessionDueIds[cId]) delete sessionDueIds[cId];
-                logReview(prevItem.card, 'good');
-                F.playChime('combo', state.muted, comboCount);
-                if (global.SseukScenes) global.SseukScenes.pulse('good', 0.45);
-                maybeInsertDueClearedSlide();
+                }, 0);
+              }
+            } else {
+              // Passive attentive scroll caps implicit rating at 'good' (never auto-'easy')
+              const nextRec = F.gradeCardFSRS6(prevRec, 'good', Date.now());
+              comboCount += 1;
+              const readStr = (prevRec.readStrength || 0) + 1;
+              state.cards[cId] = Object.assign({}, prevRec, nextRec, { readStrength: readStr });
+              if (sessionDueIds[cId]) delete sessionDueIds[cId];
+              logReview(prevItem.card, 'good');
+              F.playChime('combo', state.muted, comboCount);
+              if (global.SseukScenes) global.SseukScenes.pulse('good', 0.45);
+              maybeInsertDueClearedSlide();
 
-                if (!getActiveCustomDeck()) {
-                  const wild = C.getWildSignForCards(recentCardIds, usedWildIds, state.stageId);
-                  if (wild && (comboCount % 4 === 0 || recentCardIds.length >= 3)) {
-                    usedWildIds[wild.id] = true;
+              if (!getActiveCustomDeck()) {
+                const wild = C.getWildSignForCards(recentCardIds, usedWildIds, state.stageId);
+                if (wild && (comboCount % 4 === 0 || recentCardIds.length >= 3)) {
+                  usedWildIds[wild.id] = true;
+                  setTimeout(function () {
                     insertUpcomingSlide(2, { type: 'wild', sign: wild, revealed: false });
-                  }
+                  }, 0);
                 }
               }
             }
           }
         }
-        activeSlideIdx = nextIdx;
-        sessionSlidesViewed += 1;
-        resetDwell();
-        slideReplays = 0;
-        const activeItem = feedItems[activeSlideIdx];
-        if (activeItem && activeItem.card) markCardSeen(activeItem.card);
-        if (activeSlideIdx >= feedItems.length - 5) {
-          setTimeout(function () { appendMoreFypSlides(6); }, 0);
+      }
+      activeSlideIdx = nextIdx;
+      sessionSlidesViewed += 1;
+      resetDwell();
+      slideReplays = 0;
+      const activeItem = feedItems[activeSlideIdx];
+      if (activeItem && activeItem.card) {
+        state.seenCards = state.seenCards || {};
+        if (!state.seenCards[activeItem.card.id]) {
+          state.seenCards[activeItem.card.id] = Date.now();
+          scheduleSaveState();
         }
-        autoplayTimer = setTimeout(function () {
-          autoPlaySlide(activeSlideIdx);
-        }, 45);
-        updateChrome();
-      }, 80);
+      }
+      if (activeSlideIdx >= feedItems.length - 5) {
+        setTimeout(function () { appendMoreFypSlides(6); }, 0);
+      }
+      autoplayTimer = setTimeout(function () {
+        autoPlaySlide(activeSlideIdx);
+      }, 45);
+      updateChrome();
+    }
+
+    const settleDelay = ('onscrollend' in window) ? 220 : 125;
+    els.feed.addEventListener('scroll', function () {
+      if (global.SseukScenes && global.SseukScenes.setScrolling) {
+        global.SseukScenes.setScrolling(true);
+      }
+      cancelAutoAdvance();
+      clearTimeout(autoplayTimer);
+      clearTimeout(scrollTimer);
+      scrollTimer = setTimeout(onFeedSettled, settleDelay);
     }, { passive: true });
+    if ('onscrollend' in window) {
+      els.feed.addEventListener('scrollend', onFeedSettled, { passive: true });
+    }
 
     document.addEventListener('keydown', function (e) {
       const tag = e.target && e.target.tagName;

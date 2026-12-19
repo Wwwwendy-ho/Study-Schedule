@@ -155,11 +155,11 @@
             '<div class="quick-row-meta" style="grid-template-columns:repeat(3,minmax(0,1fr))">' +
               '<select id="scan-syn-prio" class="ink-select" aria-label="Priority">' + prioOpts + '</select>' +
               '<select id="scan-syn-subj" class="ink-select" aria-label="Class">' + subjOpts + '</select>' +
-              '<label class="date-pill" for="scan-syn-date">' +
+              '<button type="button" id="scan-syn-date-btn" class="date-pill" aria-label="Pick due date">' +
                 '<span id="scan-syn-date-disp" class="date-pill-text">' + escapeHtml(Store.formatMDY(synthesized.dueDate)) + '</span>' +
-                '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>' +
-                '<input type="date" id="scan-syn-date" class="date-native-overlay" value="' + escapeHtml(synthesized.dueDate) + '" />' +
-              '</label>' +
+                '<svg class="pill-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>' +
+              '</button>' +
+              '<input type="hidden" id="scan-syn-date" value="' + escapeHtml(synthesized.dueDate) + '" />' +
             '</div>' +
             '<textarea id="scan-syn-summary" class="ink-textarea" rows="3" placeholder="What the questions are about…">' + escapeHtml(synthesized.summary) + '</textarea>' +
             (rawExtracted
@@ -307,10 +307,14 @@
       }
 
       const synDate = modalRoot.querySelector('#scan-syn-date');
+      const synDateBtn = modalRoot.querySelector('#scan-syn-date-btn');
       const synDateDisp = modalRoot.querySelector('#scan-syn-date-disp');
-      if (synDate && synDateDisp) {
-        synDate.addEventListener('change', function () {
-          synDateDisp.textContent = Store.formatMDY(synDate.value || defaultDate);
+      if (synDate && synDateBtn && synDateDisp && window.KailaDatePicker) {
+        synDateBtn.addEventListener('click', function () {
+          window.KailaDatePicker.open(synDateBtn, synDate.value || defaultDate, function (iso) {
+            synDate.value = iso;
+            synDateDisp.textContent = Store.formatMDY(iso);
+          });
         });
       }
 
