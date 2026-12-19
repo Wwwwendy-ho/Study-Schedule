@@ -82,6 +82,12 @@ const MINIMAL_PDF = Buffer.from(
       const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
       assert(bg === 'rgb(255, 208, 227)', `${vp.name}: Pink background expected rgb(255, 208, 227), got ${bg}`);
 
+      // Verify tutorial-only examples ("English" and "History SAW") appear during tutorial
+      const tourDemoTexts = await page.locator('.task-card .task-title').allTextContents();
+      assert(tourDemoTexts.includes('English') && tourDemoTexts.includes('History SAW'), `${vp.name}: Expected tutorial demo tasks English & History SAW, got ${tourDemoTexts}`);
+      const tourCalTexts = await page.locator('.cal-day.is-today .cal-ev').allTextContents();
+      assert(tourCalTexts.includes('English') && tourCalTexts.includes('History SAW'), `${vp.name}: Expected tutorial demo tasks on calendar, got ${tourCalTexts}`);
+
       // Step through all 4 auto-launched tutorial steps & verify zero overflow
       for (let s = 0; s < 4; s++) {
         const cardBounds = await page.evaluate(() => {
@@ -99,6 +105,8 @@ const MINIMAL_PDF = Buffer.from(
         await page.click('#tour-next');
         await page.waitForTimeout(100);
       }
+
+      assert((await page.locator('.task-card').count()) === 0, `${vp.name}: Expected tutorial demo tasks cleared after Done`);
 
       assert((await page.locator('#stat-sseuk, #mob-stat-sseuk').count()) === 0, `${vp.name}: Sseuk 0/20 badge must be removed`);
 

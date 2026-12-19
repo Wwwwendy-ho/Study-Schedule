@@ -1133,6 +1133,14 @@ button {
   margin-top: 2px;
 }
 
+/* Sticky Calendar on Desktop (>= 900px) */
+@media (min-width: 900px) {
+  .calendar-pane {
+    position: sticky;
+    top: calc(74px + var(--safe-top));
+  }
+}
+
 /* Mobile & Tablet Responsive (< 900px) — iPhone-First */
 @media (max-width: 899px) {
   .top-bar {

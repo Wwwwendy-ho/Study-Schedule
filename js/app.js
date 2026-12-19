@@ -607,6 +607,37 @@
     const existing = document.getElementById('kaila-tour-overlay');
     if (existing) existing.remove();
 
+    if (state.tasks.length === 0) {
+      const td = Store.todayStr();
+      state.tasks = [
+        {
+          id: '__tour-eng',
+          title: 'English',
+          subject: 'English',
+          dueDate: td,
+          repeat: 'none',
+          priority: 1,
+          notes: '',
+          photoDataUrl: '',
+          doneDates: {},
+          createdAt: Date.now() - 200
+        },
+        {
+          id: '__tour-hist',
+          title: 'History SAW',
+          subject: 'History',
+          dueDate: td,
+          repeat: 'none',
+          priority: 3,
+          notes: '',
+          photoDataUrl: '',
+          doneDates: {},
+          createdAt: Date.now() - 100
+        }
+      ];
+      renderAll();
+    }
+
     const isMobile = window.innerWidth < 900;
     const steps = [
       {
@@ -668,10 +699,14 @@
     const nextBtn = overlay.querySelector('#tour-next');
 
     function finishTour() {
+      state.tasks = state.tasks.filter(function (t) {
+        return String(t.id || '').indexOf('__tour-') !== 0;
+      });
       state.tourDone = true;
       Store.saveState(state);
       overlay.remove();
       setView('planner');
+      renderAll();
     }
 
     function positionStep() {

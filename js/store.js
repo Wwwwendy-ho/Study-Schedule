@@ -162,6 +162,7 @@
       version: 2,
       tourDone: false,
       seedsCleared: true,
+      verifierCleaned: true,
       subjects: DEFAULT_SUBJECTS.slice(),
       tasks: defaultSeedTasks()
     };
@@ -179,10 +180,21 @@
       if (!parsed || typeof parsed !== 'object') return createInitialState();
       const subjects = normalizeSubjects(parsed.subjects);
       if (!Array.isArray(parsed.tasks)) parsed.tasks = [];
-      let needsSave = !parsed.seedsCleared;
+      let needsSave = !parsed.seedsCleared || !parsed.verifierCleaned;
       if (!parsed.seedsCleared) {
         parsed.tasks = parsed.tasks.filter(function (t) {
           return t && !LEGACY_SEED_IDS[t.id];
+        });
+      }
+      if (!parsed.verifierCleaned) {
+        const verifierTitles = {
+          'Physics lab writeup': true,
+          'Sketchbook drawing': true,
+          'History chapter notes': true,
+          'Math Worksheet p.42': true
+        };
+        parsed.tasks = parsed.tasks.filter(function (t) {
+          return t && !verifierTitles[String(t.title || '').trim()];
         });
       }
       const normalizedTasks = parsed.tasks.map(function (t) {
@@ -204,6 +216,7 @@
         version: 2,
         tourDone: Boolean(parsed.tourDone),
         seedsCleared: true,
+        verifierCleaned: true,
         subjects: subjects,
         tasks: normalizedTasks
       };
