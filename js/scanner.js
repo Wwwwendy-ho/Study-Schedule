@@ -174,7 +174,7 @@
             '<h3 class="modal-title">Scan Photo or PDF</h3>' +
             '<button type="button" class="chip-btn" id="scan-close-btn">Close</button>' +
           '</div>' +
-          '<p class="modal-sub">Upload a photo or PDF of your worksheet, syllabus, or board. We synthesize the title and summarize what the questions are about.</p>' +
+          '<p class="modal-sub">Upload a photo or PDF of a worksheet, syllabus, or board to generate a title and question summary.</p>' +
           '<div class="scan-drop" id="scan-drop">' +
             '<input type="file" id="scan-file-input" accept="image/*,.pdf,application/pdf" style="display:none" />' +
             '<strong>Tap to choose a photo or PDF</strong>' +
