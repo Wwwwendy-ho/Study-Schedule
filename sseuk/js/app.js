@@ -1656,6 +1656,10 @@
 
   function renderAnkiCard() {
     const cards = getActiveDeckCards();
+    if (!cards || !cards.length) {
+      els.ankiWrap.innerHTML = '<div class="empty-state">All cards reviewed! Switch stages or add a deck.</div>';
+      return;
+    }
     const card = cards[ankiIdx % cards.length];
     markCardSeen(card);
     const rec = state.cards[card.id] || {};

@@ -135,6 +135,8 @@ const TINY_PNG = Buffer.from(
       });
       assert(!layoutCheck.hOverflow, `${vp.name}: horizontal overflow on planner`);
       assert(layoutCheck.qaRight <= layoutCheck.vw + 1, `${vp.name}: quick-add exceeds viewport`);
+      const subjWidth = await page.evaluate(() => document.getElementById('qa-subject').getBoundingClientRect().width);
+      assert(subjWidth >= 80, `${vp.name}: #qa-subject squeezed too narrow (${subjWidth}px)`);
       if (vp.width >= 900) {
         assert(layoutCheck.headerLeftDiff <= 2, `${vp.name}: header left misaligned by ${layoutCheck.headerLeftDiff}px`);
         assert(layoutCheck.headerRightDiff <= 2, `${vp.name}: header right misaligned by ${layoutCheck.headerRightDiff}px`);

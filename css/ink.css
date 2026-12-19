@@ -253,9 +253,9 @@ button {
 
 .quick-row-meta {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: center;
-  gap: 6px;
+  gap: 7px;
 }
 
 .subj-combo {
@@ -334,7 +334,7 @@ button {
 }
 
 .ink-date {
-  width: 124px;
+  width: 100%;
   padding: 0 8px;
 }
 
