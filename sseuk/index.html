@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en" data-theme="snow-dyn">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0a1426" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Sseuk 쓱" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Sseuk (쓱) — Scroll Korean</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/icon-180.png?v=30" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=30" />
+  <link rel="stylesheet" href="./css/sseuk.css?v=30" />
+</head>
+<body>
+  <div id="sseuk-app" class="sseuk-app">
+    <canvas id="scene-canvas" class="scene-canvas" aria-hidden="true"></canvas>
+    <div id="goal-hairline" class="goal-hairline" aria-hidden="true"><div id="goal-hairline-fill" class="goal-hairline-fill"></div></div>
+
+    <header class="top-bar">
+      <button type="button" id="stage-pill" class="stage-pill" aria-label="Change stage">LV 1 · Basic Vowels</button>
+
+      <nav class="mode-tabs" aria-label="Study mode">
+        <button type="button" id="tab-scroll" class="mode-tab active">Scroll</button>
+        <button type="button" id="tab-anki" class="mode-tab">Anki</button>
+      </nav>
+
+      <div class="top-actions">
+        <button type="button" id="mute-btn" class="icon-pill" aria-label="Mute sound"></button>
+        <button type="button" id="stats-btn" class="icon-pill" aria-label="View stats">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main id="feed-viewport" class="feed-viewport" aria-label="Korean vocab feed"></main>
+    <main id="anki-stage-wrap" class="anki-stage-wrap hidden" aria-label="Anki FSRS-6 review"></main>
+
+    <aside class="right-rail" aria-label="Card actions">
+      <button type="button" id="rail-like" class="rail-btn" aria-label="Mark tricky">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+        </svg>
+        <span id="rail-like-count" class="rail-label">Tricky</span>
+      </button>
+
+      <button type="button" id="rail-breakdown" class="rail-btn" aria-label="Card notes and explanation">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+        </svg>
+        <span id="rail-notes-count" class="rail-label">Notes</span>
+      </button>
+
+      <button type="button" id="rail-soon" class="rail-btn" aria-label="Queue card to review again">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+          <polyline points="3 3 3 8 8 8"/>
+        </svg>
+        <span id="rail-soon-count" class="rail-label">Review</span>
+      </button>
+
+      <button type="button" id="rail-drill" class="rail-btn" aria-label="Practice interactive drill">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8z"/>
+        </svg>
+        <span class="rail-label">Drill</span>
+      </button>
+
+      <button type="button" id="rail-theme" class="rail-btn theme-rail-btn" aria-label="Change background theme">
+        <span class="theme-emblem">
+          <span id="theme-emblem-fill" class="theme-emblem-fill"></span>
+          <svg class="theme-emblem-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="13.5" cy="6.5" r="1.2" fill="currentColor" stroke="none"/>
+            <circle cx="17.5" cy="10.5" r="1.2" fill="currentColor" stroke="none"/>
+            <circle cx="8.5" cy="7.5" r="1.2" fill="currentColor" stroke="none"/>
+            <circle cx="6.5" cy="12.5" r="1.2" fill="currentColor" stroke="none"/>
+            <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c1.1 0 2-.9 2-2 0-.5-.2-1-.5-1.3-.3-.4-.5-.8-.5-1.4 0-1.1.9-2 2-2h2.3c2.6 0 4.7-2.1 4.7-4.7C22 5.8 17.5 2 12 2z"/>
+          </svg>
+        </span>
+        <span class="rail-label">Themes</span>
+      </button>
+    </aside>
+
+    <footer class="bottom-caption">
+      <div id="caption-handle" class="caption-handle">@hangul.vowels · 1/12</div>
+      <div id="caption-tags" class="caption-tags">#hangul #vowels</div>
+      <button type="button" id="caption-audio" class="caption-audio">♫ ㅏ · Tap to hear</button>
+    </footer>
+
+    <div id="streak-toast" class="streak-toast hidden"></div>
+    <div id="modal-root" class="modal-backdrop hidden"></div>
+    <div id="sheet-root" class="sheet-backdrop hidden"></div>
+  </div>
+
+  <script src="./js/fsrs.js?v=31"></script>
+  <script src="./js/curriculum.js?v=31"></script>
+  <script src="./js/math_curriculum.js?v=31"></script>
+  <script src="./js/languages.js?v=31"></script>
+  <script src="./js/decks.js?v=31"></script>
+  <script src="./js/onboarding.js?v=31"></script>
+  <script src="./js/scenes.js?v=31"></script>
+  <script src="./js/app.js?v=31"></script>
+</body>
+</html>
